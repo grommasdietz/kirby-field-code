@@ -1,0 +1,254 @@
+# Code
+
+A field for code in the Panel, with suggestions, colors and placeholders. It also has the small template language that fills these placeholders.
+
+## Classification
+
+- Scope: `project-specific (custom)`
+- Mode: `opt-in`
+
+## Requirements
+
+- Kirby 6.0.1 or later, below 7. Checked against Kirby 6.0.2
+
+---
+
+## Field
+
+```yaml
+fields:
+  html:
+    type: code
+    language: html
+    classes: css
+  css:
+    type: code
+    language: css
+    classes: html
+```
+
+| Property       | Value                                                                                                           | Default |
+| -------------- | --------------------------------------------------------------------------------------------------------------- | ------- |
+| `language`     | `html`, `css`, `js`, `json`, `php` or `yaml`. The code is only stored, never executed                           | `html`  |
+| `theme`        | `auto`, `light`, `dark` or a [theme](#themes)                                                                   | config  |
+| `placeholders` | [Placeholders](#placeholders), as a list or a query that returns one                                            | none    |
+| `snippets`     | [Snippets](#snippets), as a list or a query that returns one                                                    | none    |
+| `editSnippets` | Whether the field changes the snippets as well, each one below the line that prints it, see [Snippets](#snippets) | `false` |
+| `inherit`      | Query for the code that applies as long as the field is empty, see [Inherited code](#inherited-code)            | none    |
+| `inspect`      | Shows the elements under the pointer in the preview: `true`, or a query for the name of a snippet, see [Preview](#preview) | none |
+| `classes`      | Name of a field in the same form whose class names are suggested: one with CSS for HTML, or the other way round | none    |
+| `library`      | Query for more code whose class names are suggested, such as the CSS of another page                            | none    |
+| `files`        | Names of files to suggest in `src="…"` and `url(…)`, as a list or a query that returns one                      | none    |
+| `lineNumbers`  | Whether the lines have numbers                                                                                  | `true`  |
+| `size`         | Height of an empty field: `small`, `medium`, `large` or `huge`                                                  | none    |
+
+All other properties are those of a text field, such as `required` or `help`. The field grows with its code up to the height of the window.
+
+### Editing
+
+The editor is [CodeMirror](https://codemirror.net), which CodePen uses as well:
+
+- Suggestions for tags, attributes, CSS properties, class names, files, placeholders and snippets
+- Closing tags, brackets and quotes are added
+- A new name in an opening or closing tag changes the other one as well
+
+| Keys                          | Effect                                      |
+| ----------------------------- | ------------------------------------------- |
+| `Cmd`/`Ctrl` `D`              | Selects the next place with the same text   |
+| `Cmd`/`Ctrl` click            | Adds a cursor                               |
+| `Alt` drag                    | Selects a column                            |
+| `Cmd`/`Ctrl` `/`              | Turns the line into a comment               |
+| `Alt` `Up` or `Down`          | Moves the line                              |
+| `Cmd`/`Ctrl` `F`              | Searches and replaces                       |
+| `Ctrl` `Space`                | Opens the suggestions                       |
+| `Esc`, then `Tab`             | Leaves the field, as `Tab` indents the line |
+
+### Preview
+
+With `inspect`, the pointer over the code shows its elements in Kirby's preview next to the form, as the developer tools of a browser do: margin, border, padding and content in their colors, with the name and size in millimeters. In HTML, this works for a tag, a placeholder, a section or a snippet. In CSS, it shows the elements of the selector under the pointer, or of the whole rule, and the sheet with its margins for `@page`.
+
+```yaml
+html:
+  type: code
+  inspect: true
+header:
+  type: code
+  # the code of the snippet `header`
+  inspect: page.slug
+```
+
+CSS needs nothing else. For HTML, the preview has to give each element its place in the code with [`Template::mark()`](#template). Without a preview, nothing happens.
+
+### Inherited code
+
+With `inherit`, an empty field shows the code that applies instead. It is locked until “Change” takes it over. “Reset” empties the field again, so that it follows the other code.
+
+```yaml
+html:
+  type: code
+  inherit: page.parent.html
+```
+
+---
+
+## Themes
+
+`auto` follows the light or dark mode of the Panel, `light` and `dark` keep one. Two themes are included, `kirby` and `github`. `github-dark` keeps the dark mode of a theme.
+
+Add your own in the config, then use its name in a blueprint or for all fields:
+
+```php
+'grommasdietz.code.theme'  => 'studio',
+'grommasdietz.code.themes' => [
+    'studio' => [
+        'background' => ['#fff', '#111'],
+        'tag'        => ['#c00', '#f88'],
+        'string'     => 'green',
+    ],
+],
+```
+
+Each color is one value, or a pair for light and dark. Missing ones come from `kirby`. With `'mode' => 'dark'`, a theme is always dark. [options/themes.php](options/themes.php) has all names.
+
+---
+
+## Placeholders
+
+```yaml
+html:
+  type: code
+  placeholders:
+    title:
+      label: Title
+      required: true
+    sender:
+      label: Sender
+      fields:
+        name: Name
+    rows:
+      label: Rows
+      list: true
+      required: true
+      fields:
+        name: Name
+        price: Price
+```
+
+Each one has a button above the code. They come in groups: the required ones, the fields of a list while its snippet is edited, the optional ones and the snippets. Code that is locked only lists those that it has.
+
+| Button          | Meaning                                                                       |
+| --------------- | ----------------------------------------------------------------------------- |
+| Green           | In the code, a click leads to it                                              |
+| Green check     | Only in a snippet that the code prints, a click leads to the snippet          |
+| Orange          | Required and missing                                                          |
+| Plus            | Not used, a click inserts it at the cursor                                    |
+
+| Property   | Value                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------ |
+| `label`    | Text or key of a translation. A placeholder with nothing else can be just its label              |
+| `required` | The code needs it. Without it, the field is invalid                                              |
+| `multiple` | Whether it can be there more than once. By default, required ones and lists cannot               |
+| `list`     | Whether it repeats, with `fields` for each entry                                                 |
+| `fields`   | Placeholders inside, for `{{ sender.name }}` or a section                                        |
+| `hidden`   | Whether it has no button, only a suggestion                                                      |
+| `type`     | `date` for a value that takes the [formats](#formats) of a date                                  |
+
+Placeholders that do not exist, unknown formats and sections without an end are errors as well. As for any other field, Kirby saves a draft with errors, but does not publish it.
+
+### Snippets
+
+Markup with a name, which the code uses as `{{> header }}`:
+
+```yaml
+html:
+  type: code
+  snippets:
+    header: "<header>{{ title }}</header>"
+    rows:
+      label: Rows
+      code: "<ul>{{# rows }}<li>{{ name }}</li>{{/ rows }}</ul>"
+      options:
+        - text: Open
+          icon: edit
+          drawer: pages/rows
+```
+
+- Each one has a button like a placeholder. The menu inserts the name or the markup itself
+- One with the name of a list belongs to it. `{{ rows }}` then prints the list with this markup
+- Placeholders inside a snippet count for the code that uses it, also for a list that prints its snippet
+- `options` are added to the menu, as [options of a dropdown](https://getkirby.com/docs/reference/panel/ui/dropdown-content) in Kirby, also with `drawer` or `dialog`
+
+With `editSnippets`, an arrow before each tag that prints a snippet opens it below the line, with its own line numbers from 1, as it is a file of its own. “Change” takes its code over, “Reset” follows the given one again. The value of the field is then `{"code": "…", "snippets": {"rows": "…"}}`, with only the snippets that were changed. A snippet inside itself cannot be opened there again.
+
+---
+
+## Template
+
+```php
+use GrommasDietz\Code\Markup;
+use GrommasDietz\Code\Template;
+
+echo (new Template($page->html()->value()))->render([
+    'title' => 'Hello',
+    'intro' => new Markup('<p>Already HTML</p>'),
+    'rows'  => [['name' => 'One'], ['name' => 'Two']],
+], [
+    'rows' => '<ul>{{# rows }}<li>{{ name }}</li>{{/ rows }}</ul>',
+]);
+```
+
+| Code                             | Effect                                                                                |
+| -------------------------------- | ------------------------------------------------------------------------------------- |
+| `{{ name }}`                     | Prints a value, escaped and with its line breaks. A list prints its snippet           |
+| `{{ sender.name }}`              | Prints a value inside another one                                                     |
+| `{{# rows }}…{{/ rows }}`        | Repeats for each entry of a list, or prints once if there is a value                  |
+| `{{^ rows }}…{{/ rows }}`        | Prints if there is no value                                                           |
+| `{{> header }}`                  | Prints a snippet, with the values that apply at this place                            |
+
+The second argument has the snippets. There are no other expressions besides [formats](#formats), so the code cannot reach anything but its values. An unknown name stays visible in the output, as does a snippet inside itself.
+
+For the [preview](#preview) of a field with `inspect`, `Template::mark($code, $name)` gives each element its place, e.g. `data-code="header:2"` for the third element of the snippet `header`. Mark the code and each snippet with its name, and only in the preview:
+
+```php
+$snippets = ['header' => Template::mark($header, 'header')];
+
+echo (new Template(Template::mark($html)))->render($values, $snippets);
+```
+
+### Formats
+
+A pipe formats a value, as in Twig, Liquid or Jinja:
+
+| Code                             | Effect                                                                     |
+| -------------------------------- | -------------------------------------------------------------------------- |
+| `{{ date }}`                     | A date in the language of the page, `01.12.2026` (`medium`)                |
+| `{{ date \| short }}`            | `01.12.26`                                                                 |
+| `{{ date \| long }}`             | `1. Dezember 2026`                                                         |
+| `{{ date \| full }}`             | `Dienstag, 1. Dezember 2026`                                               |
+| `{{ date \| date("MMMM y") }}`   | `Dezember 2026`, with a [pattern of ICU](https://unicode-org.github.io/icu/userguide/format_parse/datetime/#date-field-symbol-table) |
+| `{{ name \| upper }}`            | `NAME`, and `lower` for `name`                                             |
+
+A date is a `DateTimeInterface`, a timestamp or a text that starts with a day, such as `2026-12-01`. Formats follow each other, `{{ date | date("y") | upper }}`. One that is not a date or text leaves the value as it is. The config adds formats, each one a function that gets the value and the text in brackets:
+
+```php
+// site/config/config.php
+'grommasdietz.code.filters' => [
+    'quarter' => fn (mixed $value, string|null $text) => 'Q' . ceil((int)date('n', strtotime((string)$value)) / 3),
+],
+```
+
+To show the code with the names instead of values, render it with `Placeholders::from($definitions)->asWritten()`: each placeholder prints as it is written, with its formats, and each list once.
+
+---
+
+## Development
+
+The editor is in [src](src). `pnpm build:panel` bundles it with CodeMirror into `index.js`, about 220 KB compressed, which the browser keeps until it changes.
+
+## Tests
+
+`composer verify:code` checks the template, formats, placeholders, snippets, themes and the field, `pnpm test:code` the suggestions, also of formats, renamed tags, snippets in the code and what the pointer shows in the preview.
+
+## License
+
+[GD Proprietary License](LICENSE.md) © Grommas Dietz

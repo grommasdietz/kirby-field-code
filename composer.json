@@ -1,0 +1,26 @@
+{
+    "name": "grommasdietz/custom-code",
+    "description": "A field for HTML, CSS and other code, with placeholders",
+    "type": "kirby-plugin",
+    "license": "proprietary",
+    "version": "1.0.0",
+    "authors": [
+        {
+            "name": "Grommas Dietz",
+            "email": "info@grommas-dietz.com",
+            "homepage": "https://grommas-dietz.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "GrommasDietz\\Code\\": "src/"
+        }
+    },
+    "require": {
+        "php": "^8.3",
+        "getkirby/composer-installer": "^1.2"
+    },
+    "conflict": {
+        "getkirby/cms": "<6.0.1 || >=7.0"
+    }
+}
