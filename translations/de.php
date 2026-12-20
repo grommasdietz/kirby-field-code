@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'grommasdietz.code.fields' => 'Felder von „{name}“',
+    'grommasdietz.code.fields' => 'Felder',
+    'grommasdietz.code.fields.each' => 'Je Eintrag',
     'grommasdietz.code.filters' => 'Unbekannte Formate: {names}',
     'grommasdietz.code.fold' => 'Einklappen',
     'grommasdietz.code.inherit' => 'Übernommen, bis du den Code hier anpasst',
@@ -10,7 +11,6 @@ return [
     'grommasdietz.code.insert' => 'Einfügen',
     'grommasdietz.code.insert.markup' => 'Mit Markup einfügen',
     'grommasdietz.code.missing' => 'Es fehlt: {names}',
-    'grommasdietz.code.nested' => 'Im Baustein „{name}“',
     'grommasdietz.code.optional' => 'Optional',
     'grommasdietz.code.part.inherited' => 'Übernommen',
     'grommasdietz.code.part.loop' => 'Steht schon darüber',
@@ -18,7 +18,6 @@ return [
     'grommasdietz.code.placeholders' => 'Platzhalter',
     'grommasdietz.code.repeated' => 'Nur einmal möglich: {names}',
     'grommasdietz.code.required' => 'Pflicht',
-    'grommasdietz.code.scope.leave' => 'Zurück zum ganzen Code',
     'grommasdietz.code.search.all' => 'alle',
     'grommasdietz.code.search.case' => 'Groß-/Kleinschreibung',
     'grommasdietz.code.search.close' => 'Schließen',
@@ -29,7 +28,6 @@ return [
     'grommasdietz.code.search.replace' => 'Ersetzen',
     'grommasdietz.code.search.replace.all' => 'alle ersetzen',
     'grommasdietz.code.search.word' => 'Ganzes Wort',
-    'grommasdietz.code.show' => 'Im Code zeigen',
     'grommasdietz.code.snippets' => 'Bausteine',
     'grommasdietz.code.unbalanced' => 'Anfang oder Ende fehlt: {names}',
     'grommasdietz.code.unfold' => 'Ausklappen',

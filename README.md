@@ -42,7 +42,7 @@ fields:
 | `lineNumbers`  | Whether the lines have numbers                                                                                  | `true`  |
 | `size`         | Height of an empty field: `small`, `medium`, `large` or `huge`                                                  | none    |
 
-All other properties are those of a text field, such as `required` or `help`. The field grows with its code up to the height of the window.
+All other properties are those of a text field, such as `required` or `help`. The field grows with its code up to the height of the window, then the code scrolls inside it. The sizes are the heights of Kirby's textarea. In a low window, the field stays below the height of the window, so the end of the code can still be reached. In the form next to Kirby's preview, the field fits below the header of the form, so only the code scrolls, not the form.
 
 ### Editing
 
@@ -65,7 +65,7 @@ The editor is [CodeMirror](https://codemirror.net), which CodePen uses as well:
 
 ### Preview
 
-With `inspect`, the pointer over the code shows its elements in Kirby's preview next to the form, as the developer tools of a browser do: margin, border, padding and content in their colors, with the name and size in millimeters. In HTML, this works for a tag, a placeholder, a section or a snippet. In CSS, it shows the elements of the selector under the pointer, or of the whole rule, and the sheet with its margins for `@page`.
+With `inspect`, the pointer over the code shows its elements in Kirby's preview next to the form, as the developer tools of a browser do: margin, border, padding and content in their colors, with the name and size in millimeters. The areas are filled up to the pixels of the screen, so there is no gap between them. In HTML, this works for a tag, a placeholder, a section or a snippet. In CSS, it shows the elements of the selector under the pointer, or of the whole rule, and the sheets with their margins for `@page`. Where the preview shows pages, as [custom-pdf](../custom-pdf/README.md#pages-in-the-preview) does, an element appears on each page that shows it, such as a repeated table head, and only the part that its page shows.
 
 ```yaml
 html:
@@ -79,9 +79,11 @@ header:
 
 CSS needs nothing else. For HTML, the preview has to give each element its place in the code with [`Template::mark()`](#template). Without a preview, nothing happens.
 
+Other plugins draw the same boxes with `window.panel.plugins.thirdParty.codeInspect`: `show({ selector, title })` for the elements of a selector, with `title` as their name in the label, and `hide()`. [custom-layouts](../custom-layouts/README.md#additional-pages) uses it for placeholders in texts.
+
 ### Inherited code
 
-With `inherit`, an empty field shows the code that applies instead. It is locked until “Change” takes it over. “Reset” empties the field again, so that it follows the other code.
+With `inherit`, an empty field shows the code that applies instead. It is locked until “Change” takes it over. “Reset” is there whenever the field has code of its own, also code that equals the other one, and empties the field again, so that it follows the other code.
 
 ```yaml
 html:
@@ -134,14 +136,9 @@ html:
         price: Price
 ```
 
-Each one has a button above the code. They come in groups: the required ones, the fields of a list while its snippet is edited, the optional ones and the snippets. Code that is locked only lists those that it has.
+Each one that the code does not have yet has a button above it, and a click inserts it where the cursor was last, also in an open snippet. A placeholder, list or snippet loses its button once it is in the code, also in a snippet that the code prints. A placeholder with fields, such as `sender`, keeps its button until the code has each field, and its menu only has those still missing. Required ones are orange, so these are the ones the code misses. Suggestions still offer all of them, for a value that is printed twice. Code that is locked has no buttons.
 
-| Button          | Meaning                                                                       |
-| --------------- | ----------------------------------------------------------------------------- |
-| Green           | In the code, a click leads to it                                              |
-| Green check     | Only in a snippet that the code prints, a click leads to the snippet          |
-| Orange          | Required and missing                                                          |
-| Plus            | Not used, a click inserts it at the cursor                                    |
+The buttons come in groups: the required ones in orange, the optional ones and the snippets. In the snippet of a list, the fields of each entry, see [Snippets](#snippets).
 
 | Property   | Value                                                                                            |
 | ---------- | ------------------------------------------------------------------------------------------------ |
@@ -166,19 +163,14 @@ html:
     header: "<header>{{ title }}</header>"
     rows:
       label: Rows
-      code: "<ul>{{# rows }}<li>{{ name }}</li>{{/ rows }}</ul>"
-      options:
-        - text: Open
-          icon: edit
-          drawer: pages/rows
+      code: "<li>{{ name }}</li>"
 ```
 
-- Each one has a button like a placeholder. The menu inserts the name or the markup itself
-- One with the name of a list belongs to it. `{{ rows }}` then prints the list with this markup
-- Placeholders inside a snippet count for the code that uses it, also for a list that prints its snippet
-- `options` are added to the menu, as [options of a dropdown](https://getkirby.com/docs/reference/panel/ui/dropdown-content) in Kirby, also with `drawer` or `dialog`
+- Each one has a button like a placeholder. Its menu inserts the name or the markup itself
+- One with the name of a list is the markup of each entry. `<ul>{{ rows }}</ul>` prints it once for each row, with the fields of the row first, as `{{# rows }}…{{/ rows }}` does. The element around the entries stays in the code. The same goes for a placeholder with fields, such as `{{ sender }}`, which prints its snippet once with its fields
+- Placeholders inside a snippet count for the code that uses it
 
-With `editSnippets`, an arrow before each tag that prints a snippet opens it below the line, with its own line numbers from 1, as it is a file of its own. “Change” takes its code over, “Reset” follows the given one again. The value of the field is then `{"code": "…", "snippets": {"rows": "…"}}`, with only the snippets that were changed. A snippet inside itself cannot be opened there again.
+With `editSnippets`, an arrow before each tag that prints a snippet opens it below the line, with its own line numbers from 1, as it is a file of its own. The snippet of a list has buttons for the fields of each entry that it does not have yet. The other placeholders are suggested, the buttons above the code have them. Its header is a single line: whether it is inherited or changed, with “Change” to take its code over or “Reset” to follow the given one again. Its name is in the tag above it. The value of the field is then `{"code": "…", "snippets": {"rows": "…"}}`, with only the snippets that were changed. A snippet inside itself cannot be opened there again.
 
 ---
 
@@ -193,15 +185,15 @@ echo (new Template($page->html()->value()))->render([
     'intro' => new Markup('<p>Already HTML</p>'),
     'rows'  => [['name' => 'One'], ['name' => 'Two']],
 ], [
-    'rows' => '<ul>{{# rows }}<li>{{ name }}</li>{{/ rows }}</ul>',
+    'rows' => '<li>{{ name }}</li>',
 ]);
 ```
 
 | Code                             | Effect                                                                                |
 | -------------------------------- | ------------------------------------------------------------------------------------- |
-| `{{ name }}`                     | Prints a value, escaped and with its line breaks. A list prints its snippet           |
+| `{{ name }}`                     | Prints a value, escaped and with its line breaks. A list prints its snippet for each entry |
 | `{{ sender.name }}`              | Prints a value inside another one                                                     |
-| `{{# rows }}…{{/ rows }}`        | Repeats for each entry of a list, or prints once if there is a value                  |
+| `{{# rows }}…{{/ rows }}`        | Repeats for each entry of a list, or prints once if there is a value, e.g. for an optional part |
 | `{{^ rows }}…{{/ rows }}`        | Prints if there is no value                                                           |
 | `{{> header }}`                  | Prints a snippet, with the values that apply at this place                            |
 

@@ -235,13 +235,6 @@ export default (parent, options) => {
 					changes: { from: 0, to: view.state.doc.length, insert: value }
 				});
 			}
-		},
-		select(from, to) {
-			view.focus();
-			view.dispatch({
-				selection: { anchor: from, head: to },
-				effects: EditorView.scrollIntoView(from, { y: "center" })
-			});
 		}
 	};
 };

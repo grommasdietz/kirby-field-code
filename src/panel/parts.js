@@ -148,13 +148,18 @@ class PartWidget extends WidgetType {
  * Only the editor that is used takes over what it typed: the code of the
  * field is never written back into the editor that has the focus.
  *
+ * Each open snippet has a header of one line: whether it is inherited or
+ * changed, with the button to change or reset it. Its name is in the tag
+ * above. Then comes a `bar`, which the field fills with the fields of its
+ * entry, as with the buttons above the code itself.
+ *
  * Options:
  * - `create(parent, options)`: an editor for a snippet, see `editor.js`
  * - `snippet(name)`: its `label`, `code`, whether it `isOwn` or `isLocked`,
- *   and whether it can be taken over (`canChange`) or reset (`canReset`)
- * - `change(name)`, `reset(name)`: the buttons of a snippet
- * - `scope(name, editor)`: the snippet that is being edited
- * - `released(editor)`: an editor that is gone
+ *   and whether it can be changed (`canChange`) or reset (`canReset`)
+ * - `change(host)`, `reset(name)`: the buttons of a snippet
+ * - `created(host)`, `released(host)`: a snippet that opens or is gone, with
+ *   its `key`, `name`, `bar` and `editor`
  * - `placeholders()`, `snippets()`: those of the field
  * - `icons`, `phrases`
  */
@@ -240,7 +245,7 @@ export class Parts {
 	}
 
 	/**
-	 * Opens or closes a snippet. An open one is the one in use.
+	 * Opens or closes a snippet
 	 */
 	toggle(key, view) {
 		if (this.opened.delete(key) === false) {
@@ -248,27 +253,6 @@ export class Parts {
 		}
 
 		view.dispatch({ effects: refresh.of(null) });
-
-		const host = this.hosts.get(key);
-
-		if (host?.editor) {
-			this.options.scope(host.name, host.editor);
-		}
-	}
-
-	/**
-	 * Opens the first place of a snippet in an editor, e.g. to show
-	 * a placeholder inside it
-	 */
-	reveal(name, view) {
-		const parent = [...this.hosts.values()].find((host) => host.editor?.view === view)?.key ?? "";
-		const key = `${parent}/${name}#1`;
-
-		if (this.opened.has(key) === false) {
-			this.toggle(key, view);
-		}
-
-		return this.hosts.get(key)?.editor ?? null;
 	}
 
 	/**
@@ -294,39 +278,36 @@ export class Parts {
 		const snippet = this.options.snippet(name);
 		const dom = element("div", "cm-code-part", { dataset: { key } });
 		const header = element("div", "cm-code-part-header");
-		const label = element("span", "cm-code-part-label", { textContent: snippet.label });
 		const state = element("span", "cm-code-part-state");
-		const change = element("button", "cm-code-part-button", { type: "button" });
-		const reset = element("button", "cm-code-part-button", { type: "button" });
+		const button = (iconName, text, onClick) => {
+			const node = element("button", "cm-code-part-button", { type: "button" });
+
+			node.innerHTML = icon(icons, iconName);
+			node.append(element("span", "", { textContent: text }));
+			node.addEventListener("click", onClick);
+
+			return node;
+		};
+		const change = button("edit", phrases.change, () => this.options.change(host));
+		const reset = button("undo", phrases.reset, () => this.options.reset(name));
+		const bar = element("div", "cm-code-part-bar");
 		const body = element("div", "cm-code-part-body");
-		const host = { dom, key, name, parent, state, change, reset, isLocked: snippet.isLocked };
+		const host = { dom, key, name, parent, bar, header, state, change, reset, isLocked: snippet.isLocked };
 
 		dom.style.setProperty("--level", ancestors.length + 1);
-		change.innerHTML = icon(icons, "edit");
-		change.append(element("span", "", { textContent: phrases.change }));
-		reset.innerHTML = icon(icons, "undo");
-		reset.append(element("span", "", { textContent: phrases.reset }));
-		change.addEventListener("click", () => this.options.change(name));
-		reset.addEventListener("click", () => this.options.reset(name));
-		// also a locked editor, which cannot have the focus, is the one in use
-		dom.addEventListener("mousedown", (event) => {
-			if (event.target.closest(".cm-code-part") === dom) {
-				this.options.scope(name, host.editor);
-			}
-		});
-
-		header.append(label, state, change, reset);
-		dom.append(header, body);
+		header.append(state, change, reset);
+		dom.append(header, bar, body);
 
 		host.editor = this.options.create(body, {
+			key,
 			name,
 			value: snippet.code,
 			disabled: snippet.isLocked,
-			extensions: this.extension(key, [...ancestors, name]),
-			onFocus: () => this.options.scope(name, host.editor)
+			extensions: this.extension(key, [...ancestors, name])
 		});
 
 		this.update(host);
+		this.options.created?.(host);
 
 		return host;
 	}
@@ -348,13 +329,11 @@ export class Parts {
 		const { phrases } = this.options;
 		const snippet = this.options.snippet(host.name);
 
-		host.state.textContent = snippet.isOwn
-			? phrases.own
-			: snippet.isLocked && snippet.code !== ""
-				? phrases.inherited
-				: "";
+		host.state.textContent = snippet.isOwn ? phrases.own : snippet.isLocked ? phrases.inherited : "";
 		host.change.hidden = snippet.canChange !== true;
 		host.reset.hidden = snippet.canReset !== true;
+		// a snippet that only exists here needs no header
+		host.header.hidden = host.state.textContent === "";
 		host.dom.dataset.locked = String(snippet.isLocked);
 
 		// what was typed right now is already there
@@ -385,7 +364,7 @@ export class Parts {
 				this.sizes.unobserve(host.dom);
 				host.editor.view.destroy();
 				this.hosts.delete(other);
-				this.options.released?.(host.editor);
+				this.options.released?.(host);
 			}
 		}
 	}

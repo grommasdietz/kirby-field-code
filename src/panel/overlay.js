@@ -2,6 +2,11 @@
  * Boxes over elements in the preview of Kirby, with the colors of the
  * developer tools of browsers: margin, border, padding and content. They
  * are in a layer of their own inside the frame, so a drawer covers them.
+ *
+ * Each area is filled in strips between its edges. A browser rounds the
+ * width of a border to whole pixels, so frames of borders left thin gaps
+ * between the areas. The edges are rounded to pixels of the screen once,
+ * and two areas next to each other share the same one.
  */
 const COLORS = {
 	margin: "rgb(246 178 107 / 66%)",
@@ -17,7 +22,8 @@ const MM = 96 / 25.4;
 const LIMIT = 500;
 
 const STYLE = `
-	.box { position: absolute; box-sizing: border-box; border-style: solid; }
+	.box { position: absolute; }
+	.group { position: absolute; inset: 0; }
 	.label {
 		position: absolute;
 		display: flex;
@@ -58,14 +64,22 @@ const layer = (doc) => {
 	return host.shadowRoot;
 };
 
+/**
+ * The elements of a selector that can be seen. For `@page`, the sheets of
+ * the pages of a PDF, see `custom-pdf`, or the one long sheet.
+ */
 const select = (doc, { page, selector }) => {
 	if (page) {
-		return [doc.body];
+		const sheets = [...doc.querySelectorAll("[data-sheet]")];
+
+		return sheets.length > 0 ? sheets : [doc.body];
 	}
 
 	try {
 		return [...doc.querySelectorAll(selector)].filter(
-			(element) => element.closest("code-inspector") === null
+			(element) =>
+				element.closest("code-inspector") === null &&
+				element.checkVisibility?.({ visibilityProperty: true }) !== false
 		);
 	} catch {
 		// a selector that is being written
@@ -74,42 +88,122 @@ const select = (doc, { page, selector }) => {
 };
 
 /**
- * A rectangle with a frame of the given widths: top, right, bottom, left
+ * How much the transforms around an element scale it, such as the sheet
+ * of `custom-layouts` or the pages of `custom-pdf`
  */
-const box = (doc, { left, top, width, height }, widths, color, isFilled = false) => {
+const scaleOf = (view, element, cache) => {
+	if (element?.nodeType !== 1) {
+		return 1;
+	}
+
+	if (cache.has(element) === false) {
+		const transform = view.getComputedStyle(element).transform;
+		const own = transform && transform !== "none" ? new view.DOMMatrix(transform).a || 1 : 1;
+
+		cache.set(element, own * scaleOf(view, element.parentElement, cache));
+	}
+
+	return cache.get(element);
+};
+
+/**
+ * The part of the frame where an element can be seen, inside the elements
+ * around it that clip, such as the windows of the pages of a PDF
+ */
+const clipOf = (view, element) => {
+	const clip = { top: -Infinity, right: Infinity, bottom: Infinity, left: -Infinity };
+
+	for (let node = element.parentElement; node && node !== view.document.documentElement; node = node.parentElement) {
+		const css = view.getComputedStyle(node);
+		const rect = node.getBoundingClientRect();
+
+		if (css.overflowX !== "visible") {
+			clip.left = Math.max(clip.left, rect.left);
+			clip.right = Math.min(clip.right, rect.right);
+		}
+
+		if (css.overflowY !== "visible") {
+			clip.top = Math.max(clip.top, rect.top);
+			clip.bottom = Math.min(clip.bottom, rect.bottom);
+		}
+	}
+
+	return clip;
+};
+
+const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+/**
+ * The edges of a rectangle moved inwards by the widths: top, right,
+ * bottom, left. Negative widths move them outwards.
+ */
+const inset = ({ top, right, bottom, left }, [t, r, b, l]) => ({
+	top: top + t,
+	right: Math.max(left + l, right - r),
+	bottom: Math.max(top + t, bottom - b),
+	left: left + l
+});
+
+const snap = (edges, ratio) =>
+	Object.fromEntries(
+		Object.entries(edges).map(([side, value]) => [side, Math.round(value * ratio) / ratio])
+	);
+
+const fill = (doc, { top, right, bottom, left }, color) => {
 	const div = doc.createElement("div");
 
 	div.className = "box";
 	Object.assign(div.style, {
 		left: `${left}px`,
 		top: `${top}px`,
-		width: `${Math.max(0, width)}px`,
-		height: `${Math.max(0, height)}px`,
-		borderWidth: widths.map((width) => `${width}px`).join(" "),
-		borderColor: color,
-		background: isFilled ? color : "none"
+		width: `${right - left}px`,
+		height: `${bottom - top}px`,
+		background: color
 	});
 
 	return div;
 };
 
-const shrink = ({ left, top, width, height }, [t, r, b, l]) => ({
-	left: left + l,
-	top: top + t,
-	width: width - l - r,
-	height: height - t - b
-});
+/**
+ * The boxes of an element, cut where something around it clips
+ */
+const clipped = (doc, view, clip, nodes) => {
+	const div = doc.createElement("div");
+	const sides = [
+		clip.top,
+		view.innerWidth - clip.right,
+		view.innerHeight - clip.bottom,
+		clip.left
+	].map((side) => `${Number.isFinite(side) ? Math.max(side, 0) : 0}px`);
 
-const grow = (rect, widths) => shrink(rect, widths.map((width) => -width));
+	div.className = "group";
+	div.style.clipPath = `inset(${sides.join(" ")})`;
+	div.append(...nodes);
 
-const name = (doc, element, page) => {
+	return div;
+};
+
+/**
+ * The area between two rectangles, one inside the other
+ */
+const ring = (doc, outer, inner, color) =>
+	[
+		{ ...outer, bottom: inner.top },
+		{ ...outer, top: inner.bottom },
+		{ top: inner.top, right: inner.left, bottom: inner.bottom, left: outer.left },
+		{ top: inner.top, right: outer.right, bottom: inner.bottom, left: inner.right }
+	]
+		.filter(({ top, right, bottom, left }) => right > left && bottom > top)
+		.map((edges) => fill(doc, edges, color));
+
+const name = (doc, element, page, title) => {
 	const span = doc.createElement("span");
 	const classes = [...element.classList].slice(0, 3).map((name) => `.${name}`).join("");
 
 	span.className = "name";
-	span.textContent = page ? "@page" : element.localName;
+	span.textContent = title ?? (page ? "@page" : element.localName);
 
-	if (!page && (element.id || classes)) {
+	if (!title && !page && (element.id || classes)) {
 		const rest = doc.createElement("i");
 		rest.textContent = (element.id ? `#${element.id}` : "") + classes;
 		span.append(rest);
@@ -126,9 +220,10 @@ const text = (doc, className, content) => {
 };
 
 /**
- * The name and size of the first element, with an arrow when it is out of view
+ * The name and size of the first element, with an arrow when it is out of
+ * view. `title` replaces the name.
  */
-const label = (doc, { element, rect, scale }, count, page) => {
+const label = (doc, { element, rect, scale }, count, { page, title }) => {
 	const div = doc.createElement("div");
 	const view = doc.defaultView;
 	const mm = (pixels) => Math.round((pixels / scale / MM) * 10) / 10;
@@ -140,7 +235,7 @@ const label = (doc, { element, rect, scale }, count, page) => {
 	div.append(
 		...[
 			arrow && text(doc, "size", arrow.trim()),
-			name(doc, element, page),
+			name(doc, element, page, title),
 			text(doc, "size", `${mm(rect.width)} × ${mm(rect.height)} mm`),
 			count > 1 && text(doc, "count", `(${count})`)
 		].filter(Boolean)
@@ -170,45 +265,60 @@ const label = (doc, { element, rect, scale }, count, page) => {
 const draw = () => {
 	const { doc, target } = current;
 	const view = doc.defaultView;
-	const all = select(doc, target);
-	// the sheet of `custom-layouts` is scaled to the width of the frame
-	const transform = view.getComputedStyle(doc.body).transform;
-	const scale = transform && transform !== "none" ? new view.DOMMatrix(transform).a || 1 : 1;
+	const ratio = view.devicePixelRatio || 1;
 	const style = doc.createElement("style");
 	const nodes = [style];
-	let first = null;
+	const scales = new Map();
+	const shown = [];
 
 	style.textContent = STYLE;
 
-	for (const element of all.slice(0, LIMIT)) {
+	// those inside the frame, also where something around them clips
+	for (const element of select(doc, target)) {
 		const rect = element.getBoundingClientRect();
+		const clip = clipOf(view, element);
 
-		if (rect.width === 0 && rect.height === 0) {
-			continue;
+		if ((rect.width > 0 || rect.height > 0) && overlaps(rect, clip)) {
+			shown.push({ element, rect, clip, scale: scaleOf(view, element, scales) });
 		}
 
+		if (shown.length === LIMIT) {
+			break;
+		}
+	}
+
+	for (const { element, rect, clip, scale } of shown) {
+		const group = [];
 		const css = view.getComputedStyle(element);
 		const sides = (prefix, suffix = "") =>
 			["Top", "Right", "Bottom", "Left"].map(
 				(side) => Math.max(0, parseFloat(css[`${prefix}${side}${suffix}`]) || 0) * scale
 			);
 		const margin = target.page ? [0, 0, 0, 0] : sides("margin");
-		const border = sides("border", "Width");
-		const padding = sides("padding");
-		const inner = shrink(rect, border);
+		const edges = { top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left };
+		const box = snap(edges, ratio);
+		const outer = snap(inset(edges, margin.map((width) => -width)), ratio);
+		const inner = snap(inset(edges, sides("border", "Width")), ratio);
+		const content = snap(inset(inset(edges, sides("border", "Width")), sides("padding")), ratio);
 
-		nodes.push(
-			box(doc, grow(rect, margin), margin, COLORS.margin),
-			box(doc, rect, border, COLORS.border),
-			box(doc, inner, padding, COLORS.padding),
-			box(doc, shrink(inner, padding), [0, 0, 0, 0], COLORS.content, true)
+		group.push(
+			...ring(doc, outer, box, COLORS.margin),
+			...ring(doc, box, inner, COLORS.border),
+			...ring(doc, inner, content, COLORS.padding)
 		);
 
-		first ??= { element, rect, scale };
+		if (content.right > content.left && content.bottom > content.top) {
+			group.push(fill(doc, content, COLORS.content));
+		}
+
+		nodes.push(clipped(doc, view, clip, group));
 	}
 
-	if (first !== null) {
-		nodes.push(label(doc, first, all.length, target.page));
+	// named at the first one in view, as an element can be on several pages
+	const named = shown.find(({ rect }) => rect.bottom > 0 && rect.top < view.innerHeight) ?? shown[0];
+
+	if (named) {
+		nodes.push(label(doc, named, shown.length, target));
 	}
 
 	layer(doc).replaceChildren(...nodes);
@@ -232,11 +342,12 @@ export const hide = () => {
 
 /**
  * Shows the elements of a selector, or the sheet with `page`, in the
- * preview. Without a preview, nothing happens.
+ * preview. `title` is the name in their label, instead of the one of the
+ * first element. Without a preview, nothing happens.
  */
 export const show = (target) => {
 	const doc = frame();
-	const key = target.page ? "@page" : target.selector;
+	const key = target.page ? "@page" : `${target.selector} ${target.title ?? ""}`;
 
 	if (doc?.body == null) {
 		return hide();

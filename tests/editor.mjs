@@ -11,7 +11,7 @@ import { cssTarget, htmlTarget } from "../src/panel/inspect.js";
 import placeholders from "../src/panel/placeholders.js";
 import rename from "../src/panel/rename.js";
 import { places, printed } from "../src/panel/parts.js";
-import { read } from "../src/panel/tags.js";
+import { read, used } from "../src/panel/tags.js";
 
 const item = (name, options = {}) => ({
 	name,
@@ -54,11 +54,19 @@ assert.deepEqual(nested.map(({ name, from, isKnown }) => [name, from, isKnown]),
 assert.equal(read("{{# rows }}{{> head }}{{/ rows }}", all, snippets).tags[3].isKnown, true);
 assert.equal(read("{{> loop }}", all, [{ name: "loop", code: "{{> loop }}" }]).tags.length, 2);
 
-// a list prints its snippet, where it counts once
-const list = read("{{ rows }}", all, [{ name: "rows", label: "Rows", code: "{{ title }}{{# rows }}{{ cell }}{{/ rows }}" }]).tags;
+// a list prints its snippet for each entry, with its fields first, where the list counts once
+const list = read("{{ rows }}", all, [{ name: "rows", label: "Rows", code: "<li>{{ cell }}{{ title }}</li>{{ from.name }}{{# rows }}{{/ rows }}" }]).tags;
 
-assert.deepEqual(list.filter((tag) => tag.counts).map(({ root, isNested, snippet }) => [root, Boolean(isNested), snippet]), [["rows", false, undefined], ["title", true, "rows"]]);
-assert.ok(list.every((tag) => tag.isKnown || tag.sign === "#"));
+assert.deepEqual(list.filter((tag) => tag.counts).map(({ root, isNested, snippet }) => [root, Boolean(isNested), snippet]), [["rows", false, undefined], ["from", true, "rows"]]);
+assert.ok(list.every((tag) => tag.isKnown), "The fields of a list must be known in its snippet");
+
+// what the buttons above the code leave out: each value, field and snippet the code has
+const has = (code, withSnippets = []) => [...used(code, all, withSnippets)];
+
+assert.deepEqual(has("{{ title }}{{ title }}{{ from.name }}{{^ rows }}{{/ rows }}"), ["title", "from.name"]);
+assert.deepEqual(has("{{# from }}{{ name }}{{/ from }}{{# rows }}{{ cell }}{{/ rows }}"), ["from.name", "rows", "rows.cell"]);
+assert.deepEqual(has("{{ from }}"), [], "A placeholder with fields and no snippet prints none of them");
+assert.deepEqual(has("{{ from }}{{> head }}{{> foot }}", [{ name: "from", code: "{{ name }}" }, ...snippets]), ["from", "from.name", ">head", "title"]);
 
 // the elements in the order of the code, as `Template::mark()` in tests/code.php has them
 const markup = '<!-- <i> --><p class="a>b">x<br/></p><style>a<b</style><TD>{{# l }}<b>{{/ l }}</td></p>';
@@ -187,8 +195,8 @@ assert.equal(rule("@font-face { s|rc: url(a) }"), null);
 
 // snippets inside the code: where it prints them, and which it prints at all
 const parts = [
-	{ name: "rows", label: "Rows", code: "<ul>{{# rows }}<li>{{ cell }}</li>{{/ rows }}</ul>{{> head }}" },
-	{ name: "from", label: "From", code: "<p>{{# from }}{{ name }}{{/ from }}</p>" },
+	{ name: "rows", label: "Rows", code: "<li>{{ cell }}</li>{{> head }}" },
+	{ name: "from", label: "From", code: "<p>{{ name }}</p>" },
 	{ name: "head", label: "Head", code: "<h1>{{ title }}</h1>{{> head }}" },
 	{ name: "foot", label: "Foot", code: "<footer></footer>" }
 ];

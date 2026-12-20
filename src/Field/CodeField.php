@@ -86,7 +86,8 @@ class CodeField extends StringField
 
     /**
      * Snippets for `{{> name }}`, as a list or a query that returns one. Each
-     * is its code, or has `code`, a `label` and `options` for its button
+     * is its code, or has `code` and a `label`. One with the name of a list
+     * is the markup of each entry
      */
     #[Prop]
     protected array|string|null $snippets = null;
@@ -236,7 +237,7 @@ class CodeField extends StringField
     }
 
     /**
-     * @return list<array{name: string, label: string, code: string, options: array<array-key, mixed>}>
+     * @return list<array{name: string, label: string, code: string}>
      */
     public function snippets(): array
     {
@@ -246,10 +247,9 @@ class CodeField extends StringField
             $snippet = is_string($snippet) === true ? ['code' => $snippet] : $snippet;
 
             return [
-                'name'    => $name,
-                'label'   => (string)($snippet['label'] ?? $name),
-                'code'    => (string)($snippet['code'] ?? ''),
-                'options' => (array)($snippet['options'] ?? []),
+                'name'  => $name,
+                'label' => (string)($snippet['label'] ?? $name),
+                'code'  => (string)($snippet['code'] ?? ''),
             ];
         }, array_keys($snippets), $snippets);
     }

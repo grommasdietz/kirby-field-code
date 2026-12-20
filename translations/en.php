@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'grommasdietz.code.fields' => 'Fields of “{name}”',
+    'grommasdietz.code.fields' => 'Fields',
+    'grommasdietz.code.fields.each' => 'Each entry',
     'grommasdietz.code.filters' => 'Unknown formats: {names}',
     'grommasdietz.code.fold' => 'Fold',
     'grommasdietz.code.inherit' => 'Inherited until you change the code here',
@@ -10,7 +11,6 @@ return [
     'grommasdietz.code.insert' => 'Insert',
     'grommasdietz.code.insert.markup' => 'Insert with markup',
     'grommasdietz.code.missing' => 'Missing: {names}',
-    'grommasdietz.code.nested' => 'In the snippet “{name}”',
     'grommasdietz.code.optional' => 'Optional',
     'grommasdietz.code.part.inherited' => 'Inherited',
     'grommasdietz.code.part.loop' => 'Already shown above',
@@ -18,7 +18,6 @@ return [
     'grommasdietz.code.placeholders' => 'Placeholders',
     'grommasdietz.code.repeated' => 'Only possible once: {names}',
     'grommasdietz.code.required' => 'Required',
-    'grommasdietz.code.scope.leave' => 'Back to the whole code',
     'grommasdietz.code.search.all' => 'all',
     'grommasdietz.code.search.case' => 'Match case',
     'grommasdietz.code.search.close' => 'Close',
@@ -29,7 +28,6 @@ return [
     'grommasdietz.code.search.replace' => 'Replace',
     'grommasdietz.code.search.replace.all' => 'replace all',
     'grommasdietz.code.search.word' => 'Whole word',
-    'grommasdietz.code.show' => 'Show in the code',
     'grommasdietz.code.snippets' => 'Snippets',
     'grommasdietz.code.unbalanced' => 'Start or end is missing: {names}',
     'grommasdietz.code.unfold' => 'Unfold',

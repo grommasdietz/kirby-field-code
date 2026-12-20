@@ -31,18 +31,19 @@ try {
             'html'  => ['type' => 'code', 'inspect' => true, 'placeholders' => ['name' => ['label' => 'Name', 'required' => true], 'rows' => ['label' => 'Rows', 'list' => true, 'fields' => ['cell' => 'Cell']]]],
             'theme' => ['type' => 'code', 'inspect' => 'page.slug', 'inherit' => 'page.title', 'files' => ['a.svg'], 'snippets' => ['foot' => '<hr>', 'head' => ['label' => 'Head', 'code' => '<h1>']]],
             'plain' => ['type' => 'code', 'language' => 'css', 'theme' => 'house'],
-            'parts' => ['type' => 'code', 'editSnippets' => true, 'inherit' => 'page.title', 'placeholders' => ['name' => ['label' => 'Name', 'required' => true], 'rows' => ['label' => 'Rows', 'list' => true, 'required' => true, 'fields' => ['cell' => 'Cell']]], 'snippets' => ['rows' => '<ul>{{# rows }}<li>{{ cell }}</li>{{/ rows }}</ul>', 'head' => '<h1>{{ name }}</h1>']],
+            'parts' => ['type' => 'code', 'editSnippets' => true, 'inherit' => 'page.title', 'placeholders' => ['name' => ['label' => 'Name', 'required' => true], 'rows' => ['label' => 'Rows', 'list' => true, 'required' => true, 'fields' => ['cell' => 'Cell']]], 'snippets' => ['rows' => '<li>{{ cell }}</li>', 'head' => '<h1>{{ name }}</h1>']],
         ]]],
     ]);
     $app->impersonate('kirby');
 
-    // values are escaped, lists repeat and print their part by name
+    // values are escaped, lists repeat and print their snippet for each entry
     $render = static fn (string $code, array $values = [], array $parts = []): string => (new Template($code))->render($values, $parts);
     $check($render('<p>{{ a }}</p>', ['a' => "<b>\nx"]) === "<p>&lt;b&gt;<br>\nx</p>", 'A value must be escaped');
     $check($render('{{a}}', ['a' => new Markup('<b>')]) === '<b>', 'Markup must stay as it is');
     $check($render('{{# l }}[{{ x }}{{ y }}]{{/ l }}', ['l' => [['x' => 1], ['x' => 2]], 'y' => 'o']) === '[1o][2o]', 'A list must repeat with the values around it');
-    $check($render('{{ l }}', ['l' => [['x' => 1]]], ['l' => '<ul>{{# l }}<li>{{ x }}</li>{{/ l }}</ul>']) === '<ul><li>1</li></ul>', 'A list must print its part');
-    $check($render('{{ l }}', ['l' => []], ['l' => '<ul></ul>']) === '', 'An empty list must print nothing');
+    $check($render('<ul>{{ l }}</ul>', ['l' => [['x' => 1], ['x' => 2]], 'y' => 'o'], ['l' => '<li>{{ x }}{{ y }}</li>']) === '<ul><li>1o</li><li>2o</li></ul>', 'A list must print its snippet for each entry, with the values around it');
+    $check($render('{{ a }}', ['a' => ['b' => 1, 'x' => 2], 'x' => 3], ['a' => '{{ b }}{{ x }}']) === '12', 'A value with fields must print its snippet with its fields first');
+    $check($render('{{ l }}', ['l' => []], ['l' => '<li></li>']) === '' && $render('{{ l }}', ['l' => [['x' => 1]]]) === '', 'An empty list or one without a snippet must print nothing');
     $check($render('{{ l }}', ['l' => [[]]], ['l' => 'x{{ l }}']) === 'x', 'A part must not repeat itself without end');
     $check($render('{{# a }}yes{{/ a }}{{^ a }}no{{/ a }}', ['a' => true]) === 'yes' && $render('{{# a }}yes{{/ a }}{{^ a }}no{{/ a }}', ['a' => null]) === 'no', 'A section must depend on its value');
     $check($render('{{ a.b }}{{ a.c }}', ['a' => ['b' => 1]]) === '1{{ a.c }}', 'An unknown name must stay visible');
@@ -60,7 +61,7 @@ try {
 
     // a preview of the names, with one entry for a list
     $written = Placeholders::from(['name' => 'Name', 'rows' => ['label' => 'Rows', 'list' => true, 'fields' => ['cell' => 'Cell']], 'from' => ['label' => 'From', 'fields' => ['city' => 'City']]])->asWritten();
-    $check($render('{{ name | long }}{{# name }}!{{/ name }}{{^ name }}?{{/ name }}{{ from.city }}{{ rows }}', $written, ['rows' => '<ul>{{# rows }}<li>{{ cell | upper }}</li>{{/ rows }}</ul>']) === '{{ name | long }}!{{ from.city }}<ul><li>{{ cell | upper }}</li></ul>', 'The names must print as they are written');
+    $check($render('{{ name | long }}{{# name }}!{{/ name }}{{^ name }}?{{/ name }}{{ from.city }}<ul>{{ rows }}</ul>', $written, ['rows' => '<li>{{ cell | upper }}</li>']) === '{{ name | long }}!{{ from.city }}<ul><li>{{ cell | upper }}</li></ul>', 'The names must print as they are written');
 
     $check($render('{{# l }}{{> cell }}{{/ l }}', ['l' => [['x' => 1], ['x' => 2]]], ['cell' => '[{{ x }}]']) === '[1][2]', 'A snippet must have the values around it');
     $check($render('{{> a }}{{> b }}', [], ['a' => 'x{{> a }}']) === 'x{{> a }}{{> b }}', 'A snippet that is unknown or inside itself must stay visible');
@@ -89,7 +90,8 @@ try {
     $check($errors('{{ title }}{{ rows }}{{> head }}') === 1, 'An unknown snippet must be found');
     $check($errors('{{ title | long }}{{ rows }}') === 0 && $errors('{{ title | nope }}{{ rows }}') === 1, 'An unknown format must be found');
     $check($placeholders->errors('{{ title }}{{# rows }}{{> cell }}{{/ rows }}', ['cell' => '{{ title }}']) === [], 'A snippet must know the fields of the list around it');
-    $check($placeholders->errors('{{ rows }}', ['rows' => '<ul>{{ title }}{{# rows }}<li>{{ title }}</li>{{/ rows }}</ul>']) === [], 'A placeholder in the snippet of a list must count, and the list only once');
+    $check($placeholders->errors('{{ title }}{{ rows }}', ['rows' => '<li>{{ title }}{{ rows }}</li>']) === [], 'The snippet of a list must have the fields of its entry first');
+    $check(Placeholders::from(['title' => ['label' => 'Title', 'required' => true], 'rows' => ['label' => 'Rows', 'required' => true, 'list' => true, 'fields' => ['cell' => 'Cell']]])->errors('{{ rows }}', ['rows' => '<li>{{ cell }}{{ title }}{{# rows }}{{/ rows }}</li>']) === [], 'A placeholder in the snippet of a list must count, and the list only once');
     $check(count($placeholders->errors('{{ title }}{{ rows }}', ['rows' => '{{ nope }}'])) === 1 && $placeholders->errors('{{ title }}{{# rows }}{{/ rows }}', ['rows' => '{{ nope }}']) === [], 'Only a list that prints its snippet must check it');
 
     // the field keeps the code as it is
@@ -113,10 +115,10 @@ try {
     $check(CodeField::encode(['code' => "<p>\r\n", 'snippets' => ['rows' => '<ol>', 'head' => ' ']]) === '{"code":"<p>\n","snippets":{"rows":"<ol>"}}' && CodeField::encode(['code' => '', 'snippets' => []]) === '', 'A value must be stored as JSON without empty snippets');
     $check(CodeField::decode('<p>{{ name }}</p>') === ['code' => '<p>{{ name }}</p>', 'snippets' => []] && CodeField::decode(CodeField::encode(['snippets' => ['b' => '2', 'a' => '1', '../x' => '3']]))['snippets'] === ['a' => '1', 'b' => '2'], 'Code alone and JSON must both be read, without names that the code cannot use');
     $parts = static fn (array|string $value, string $title = '{{ name }}{{ rows }}'): Form => Form::for(new Page(['slug' => 'parts', 'template' => 'template', 'content' => ['title' => $title]]))->fill(input: ['parts' => $value]);
-    $value = ['code' => '{{ name }}{{ rows }}', 'snippets' => ['rows' => '<ol>{{# rows }}<li>{{ cell }}</li>{{/ rows }}</ol>']];
+    $value = ['code' => '{{ name }}<ol>{{ rows }}</ol>', 'snippets' => ['rows' => '<li>{{ cell }}</li>']];
     $check($parts($value)->toStoredValues()['parts'] === CodeField::encode($value) && json_encode($parts($value)->field('parts')->toFormValue()) === json_encode(['code' => $value['code'], 'snippets' => $value['snippets']]) && json_encode($parts('')->field('parts')->toFormValue()) === '{"code":"","snippets":{}}', 'The Panel must get the code and snippets as an object, the storage JSON');
-    $check($parts(['snippets' => ['rows' => '<b>{{# rows }}{{ cell }}{{/ rows }}</b>', 'head' => '{{ cell }}']])->errors() === [], 'A changed snippet must be valid with the code above, and one that is not used also with a field of a list');
-    $check(isset($parts(['snippets' => ['rows' => '<b>{{ cell }}</b>']])->errors()['parts']) === true, 'A field of a list must not be known where the code prints the list');
+    $check($parts(['snippets' => ['rows' => '<b>{{ cell }}</b>', 'head' => '{{ cell }}']])->errors() === [], 'A changed snippet must be valid with the code above, and one that is not used also with a field of a list');
+    $check(isset($parts(['code' => '{{ name }}{{ rows }}{{> head }}', 'snippets' => ['head' => '<h1>{{ cell }}</h1>']])->errors()['parts']) === true, 'A field of a list must only be known in its entries');
     $check(isset($parts(['snippets' => ['head' => '{{ nope }}']])->errors()['parts']) === true && isset($parts(['snippets' => ['rows' => '{{ name }}']])->errors()['parts']) === true, 'Unknown names in a snippet and mistakes that it makes in the code must be found');
     $check($parts([])->errors() === [] && $parts([])->toStoredValues()['parts'] === '', 'An empty value must follow the code above');
 

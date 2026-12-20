@@ -143,7 +143,7 @@ final class Placeholders
 
     /**
      * Counts the placeholders and collects the names that do not exist. One
-     * inside its own section counts once, as both belong together.
+     * inside its own section or snippet counts once, as both belong together.
      *
      * @param list<string|Tag> $nodes
      * @param list<Placeholders> $inner Placeholders of the sections around the nodes
@@ -190,19 +190,14 @@ final class Placeholders
                 $counts[$name] = ($counts[$name] ?? 0) + 1;
             }
 
-            // one with fields prints its snippet with the values around it, where it counts once
+            // one with fields prints its snippet for each entry, as a section
             $snippet = $node->sign === '' && $definition !== null && $definition['fields']->all !== [] ? $snippets[$node->name] ?? null : null;
 
-            if ($snippet !== null) {
-                $this->inspect((new Template($snippet))->nodes, $inner, [...$sections, $name], array_diff_key($snippets, [$node->name => true]), $counts, $unknown, $formats);
-                continue;
-            }
-
             $this->inspect(
-                $node->nodes,
+                $snippet !== null ? (new Template($snippet))->nodes : $node->nodes,
                 [...$inner, ...($definition !== null ? [$definition['fields']] : [])],
                 [...$sections, ...($isInner === false ? [$name] : [])],
-                $snippets,
+                $snippet !== null ? array_diff_key($snippets, [$node->name => true]) : $snippets,
                 $counts,
                 $unknown,
                 $formats

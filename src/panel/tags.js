@@ -21,12 +21,14 @@ export const printsSnippet = ({ definition, name, sign }, snippets) =>
 	named(snippets, name) !== undefined;
 
 /**
- * Looks for a name in the sections around it first, from the inside
+ * Looks for a name in the sections around it first, from the inside.
+ * `section` is the one whose fields have it.
  */
 const find = (name, sections, placeholders) => {
 	const [first, ...rest] = name.split(".");
+	const inner = [...sections].reverse();
 	const scopes = [
-		...sections.map(({ definition }) => definition?.fields ?? []).reverse(),
+		...inner.map(({ definition }) => definition?.fields ?? []),
 		placeholders
 	];
 
@@ -43,7 +45,7 @@ const find = (name, sections, placeholders) => {
 				: named(definition?.fields ?? [], key);
 		}
 
-		return { definition, isInner: index < sections.length };
+		return { definition, isInner: index < sections.length, section: inner[index] };
 	}
 
 	return { isInner: false };
@@ -52,13 +54,15 @@ const find = (name, sections, placeholders) => {
 /**
  * All placeholders with their position, and the sections open at the end.
  * Those of a snippet follow its tag and have the position of it, also those
- * of a placeholder with fields that prints its snippet.
+ * of a placeholder with fields that prints its snippet for each entry, as
+ * a section does.
  *
  * - `isKnown`: whether the name exists and the section has both ends
  * - `filters`: the names of its formats
  * - `isNested`: whether it comes from a snippet, `snippet` has its name
  * - `counts`: whether it counts as used. One inside its own section
  *   belongs to that one
+ * - `path`: the name from the top, `rows.cell` for a field in a section
  * - `end`: where a section ends, on both of its tags
  */
 export const read = (code, placeholders, snippets = [], around = []) => {
@@ -120,10 +124,11 @@ export const read = (code, placeholders, snippets = [], around = []) => {
 			continue;
 		}
 
-		const { definition, isInner } = find(name, sections, placeholders);
+		const { definition, isInner, section } = find(name, sections, placeholders);
 
 		tag.definition = definition;
 		tag.isInner = isInner;
+		tag.path = isInner ? `${section.path}.${name}` : name;
 		tag.counts =
 			definition !== undefined &&
 			isInner === false &&
@@ -138,14 +143,42 @@ export const read = (code, placeholders, snippets = [], around = []) => {
 			continue;
 		}
 
-		// one with fields prints its snippet with the values around it, where
-		// it counts once
+		// one with fields prints its snippet for each entry, as a section,
+		// where it counts once
 		const snippet = printsSnippet(tag, snippets) ? named(snippets, name) : undefined;
 
 		if (snippet) {
-			nest(tag, snippet, [...sections, { ...tag, definition: undefined }]);
+			nest(tag, snippet, [...sections, tag]);
 		}
 	}
 
 	return { sections, tags };
+};
+
+/**
+ * What the code already has, for the buttons above it: the path of each
+ * value, such as `title` or `sender.name`, and `>name` for a snippet. Those
+ * in a snippet count where the code prints it. A placeholder with fields
+ * that is no list is there as a whole only where it prints its snippet.
+ * Its section is only the place of its fields, which count on their own.
+ */
+export const used = (code, placeholders, snippets = []) => {
+	const paths = new Set();
+
+	for (const tag of read(code, placeholders, snippets).tags) {
+		const { definition, sign } = tag;
+		const hasFields = definition?.list !== true && definition?.fields?.length > 0;
+
+		if (tag.isSnippet) {
+			if (tag.isKnown) {
+				paths.add(`>${tag.name}`);
+			}
+		} else if (definition && (sign === "" || sign === "#")) {
+			if (hasFields === false || (sign === "" && printsSnippet(tag, snippets))) {
+				paths.add(tag.path);
+			}
+		}
+	}
+
+	return paths;
 };

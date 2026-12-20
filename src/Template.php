@@ -7,7 +7,9 @@ use DateTimeInterface;
 /**
  * Code with placeholders
  *
- * - `{{ name }}` prints a value, escaped unless it is a `Markup`
+ * - `{{ name }}` prints a value, escaped unless it is a `Markup`. A list or
+ *   a value with fields prints the snippet of its name, as a section: once
+ *   for each entry, with the fields of this entry
  * - `{{# name }}…{{/ name }}` repeats for each entry of a list, or prints
  *   once if there is a value
  * - `{{^ name }}…{{/ name }}` prints if there is none
@@ -59,7 +61,7 @@ final class Template
 
     /**
      * @param array<string, mixed> $values
-     * @param array<string, string> $snippets Code by its name. One with the name of a list also prints this list.
+     * @param array<string, string> $snippets Code by its name. One with the name of a list prints each of its entries.
      */
     public function render(array $values, array $snippets = []): string
     {
@@ -179,10 +181,27 @@ final class Template
             $value instanceof AsWritten       => esc($tag->source()),
             $value instanceof Markup          => $value->html,
             $value instanceof DateTimeInterface => esc((string)Filters::date($value)),
-            is_array($value)                  => $value !== [] && isset($snippets[$tag->name]) === true ? self::snippet($tag, $scopes, $snippets) : '',
+            is_array($value)                  => self::entries($tag, $value, $scopes, $snippets),
             is_scalar($value) && is_bool($value) === false => nl2br(esc((string)$value), false),
             default => '',
         };
+    }
+
+    /**
+     * The snippet of a list or a value with fields, for each of its entries
+     *
+     * @param array<array-key, mixed> $value
+     * @param non-empty-list<array<array-key, mixed>> $scopes
+     * @param array<string, string> $snippets
+     */
+    private static function entries(Tag $tag, array $value, array $scopes, array $snippets): string
+    {
+        $code = $snippets[$tag->name] ?? null;
+
+        // one that names itself must not repeat without end
+        return $code !== null
+            ? self::each(self::listOf($value), (new self($code))->nodes, $scopes, array_diff_key($snippets, [$tag->name => true]))
+            : '';
     }
 
     /**
@@ -205,20 +224,43 @@ final class Template
      */
     private static function section(Tag $tag, array $scopes, array $snippets): string
     {
-        $value   = self::find($tag->name, $scopes);
-        $entries = match (true) {
-            in_array($value, [null, false, '', []], true) => [],
-            is_array($value) === false                    => [[]],
-            array_is_list($value) === true                => $value,
-            default                                       => [$value],
-        };
+        $entries = self::listOf(self::find($tag->name, $scopes));
 
         if ($tag->sign === '^') {
             return $entries === [] ? self::print($tag->nodes, $scopes, $snippets) : '';
         }
 
+        return self::each($entries, $tag->nodes, $scopes, $snippets);
+    }
+
+    /**
+     * The entries of a value: those of a list, one for another value, none
+     * for an empty one
+     *
+     * @return list<mixed>
+     */
+    private static function listOf(mixed $value): array
+    {
+        return match (true) {
+            in_array($value, [null, false, '', []], true) => [],
+            is_array($value) === false                    => [[]],
+            array_is_list($value) === true                => $value,
+            default                                       => [$value],
+        };
+    }
+
+    /**
+     * Prints the nodes for each entry, with its values first
+     *
+     * @param list<mixed> $entries
+     * @param list<string|Tag> $nodes
+     * @param non-empty-list<array<array-key, mixed>> $scopes
+     * @param array<string, string> $snippets
+     */
+    private static function each(array $entries, array $nodes, array $scopes, array $snippets): string
+    {
         return implode('', array_map(
-            static fn (mixed $entry): string => self::print($tag->nodes, [...$scopes, (array)$entry], $snippets),
+            static fn (mixed $entry): string => self::print($nodes, [...$scopes, (array)$entry], $snippets),
             $entries
         ));
     }

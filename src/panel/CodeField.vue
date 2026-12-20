@@ -2,10 +2,12 @@
 	<k-field
 		v-bind="$props"
 		:class="['k-code-field', $attrs.class]"
+		:counter="false"
 		:input="id"
 		:style="$attrs.style"
 	>
-		<template v-if="inherit && code && code !== inherit && !disabled" #options>
+		<!-- also for code that equals the one above, as it stops following it -->
+		<template v-if="inherit && code && !disabled" #options>
 			<k-button
 				:text="$t('grommasdietz.code.inherit.reset')"
 				icon="undo"

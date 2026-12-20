@@ -9,15 +9,11 @@
 		@keydown="onKeydown"
 	>
 		<k-code-placeholders
-			v-if="(bar.placeholders.length || bar.snippets.length) && !disabled"
-			:code="bar.code"
-			:is-locked="bar.isLocked"
-			:placeholders="bar.placeholders"
-			:scope="bar.scope"
-			:snippets="bar.snippets"
+			v-if="hasPlaceholders && !isLocked"
+			:code="own.code"
+			:placeholders="placeholders"
+			:snippets="allSnippets"
 			@insert="(text, isBlock) => target().insert(text, isBlock)"
-			@leave="leave"
-			@show="show"
 		/>
 		<p v-if="isInherited" class="k-code-input-inherited">
 			{{ $t("grommasdietz.code.inherit") }}
@@ -30,11 +26,25 @@
 				@click="change"
 			/>
 		</p>
-		<div ref="editor" class="k-code-input-editor" @mousedown="onMousedown"></div>
+		<div ref="editor" class="k-code-input-editor"></div>
+		<!-- the same for each snippet open inside the code, see `parts.js` -->
+		<Teleport v-for="part in openParts" :key="part.key" :to="part.bar">
+			<k-code-placeholders
+				v-if="hasPlaceholders && !part.isLocked"
+				:code="part.code"
+				:is-list="part.isList"
+				:label="part.label"
+				:placeholders="part.placeholders"
+				:snippets="part.snippets"
+				:with-snippets="false"
+				@insert="(text, isBlock) => editorOf(part.key).insert(text, isBlock)"
+			/>
+		</Teleport>
 	</div>
 </template>
 
 <script>
+import { markRaw } from "vue";
 import createEditor from "./editor.js";
 import { Parts } from "./parts.js";
 
@@ -48,10 +58,16 @@ import { Parts } from "./parts.js";
  * and the `snippets` that differ from those of the field, and a snippet is
  * locked until it is changed, as the code is.
  *
+ * The buttons above the code are the placeholders and snippets that it
+ * does not have yet, see `CodePlaceholders`. They insert where the cursor
+ * was last, also in an open snippet. The snippet of a list has its own
+ * buttons above its code, for the fields of each entry. Locked code has
+ * none, as it cannot take any.
+ *
  * The editor that has the focus keeps what it shows: the value that comes
  * back from the Panel is not written into it. An emptied code or snippet
- * therefore stays empty while it is edited, and follows the one above again
- * once it is left or saved.
+ * therefore stays empty while it is edited. The code follows the one above
+ * again once it is left, a snippet once it is saved.
  */
 export default {
 	inheritAttrs: false,
@@ -107,35 +123,11 @@ export default {
 		return {
 			// whether the code itself is being edited
 			isEditing: false,
-			// the snippet whose editor is in use
-			scope: null
+			// the snippets that are open inside the code, see `parts.js`
+			opened: []
 		};
 	},
 	computed: {
-		/**
-		 * The placeholders above the editor in use
-		 */
-		bar() {
-			const part = this.scope ? this.part(this.scope) : null;
-
-			if (part === null) {
-				return {
-					code: this.code,
-					isLocked: this.isInherited,
-					placeholders: this.placeholders,
-					scope: null,
-					snippets: this.allSnippets
-				};
-			}
-
-			return {
-				code: part.code,
-				isLocked: part.isLocked,
-				placeholders: this.partPlaceholders(this.scope),
-				scope: part.label,
-				snippets: this.allSnippets.filter(({ name }) => name !== this.scope)
-			};
-		},
 		/**
 		 * The snippets with the changes of the field
 		 */
@@ -156,11 +148,29 @@ export default {
 				])
 			);
 		},
+		hasPlaceholders() {
+			return (this.placeholders.length > 0 || this.snippets.length > 0) && !this.disabled;
+		},
 		isInherited() {
 			return !this.own.code && Boolean(this.inherit) && !this.isEditing;
 		},
 		isLocked() {
 			return this.disabled || this.isInherited;
+		},
+		/**
+		 * The open snippets with their placeholders, where `bar` is the
+		 * element for them
+		 */
+		openParts() {
+			return this.opened.map(({ bar, key, name }) => ({
+				...this.part(name),
+				bar,
+				isList: this.ownerOf(name)?.list === true,
+				key,
+				name,
+				placeholders: this.partPlaceholders(name),
+				snippets: this.snippetsFor(name)
+			}));
 		},
 		/**
 		 * The value of the field, also for code alone
@@ -182,6 +192,14 @@ export default {
 	watch: {
 		allSnippets() {
 			this.parts?.refresh();
+
+			// a snippet that was taken over, once it can have the focus
+			const host = this.changing && this.parts?.hosts.get(this.changing);
+
+			if (host && host.isLocked === false) {
+				this.changing = null;
+				host.editor.view.focus();
+			}
 		},
 		code(code) {
 			// what was typed right now is already there
@@ -194,19 +212,27 @@ export default {
 		},
 		isLocked(isLocked) {
 			this.editor.lock(isLocked);
+
+			// an emptied code shows the one above again once it is left
+			if (isLocked) {
+				this.editor.replace(this.code);
+			}
 		}
 	},
 	created() {
 		// not reactive, as Vue would wrap all objects of the editors
 		this.editor = null;
 		this.parts = null;
-		this.scopeEditor = null;
+		// the key of the editor with the cursor, "" for the code itself
+		this.cursor = "";
+		// the snippet to focus once it is taken over
+		this.changing = null;
 	},
 	mounted() {
 		if (this.editSnippets) {
 			this.parts = new Parts({
-				change: (name) => this.emitValue(this.own.code, { ...this.own.snippets, [name]: this.part(name).code }),
-				create: (parent, { name, ...options }) =>
+				change: ({ key, name }) => this.changePart({ code: this.part(name).code, key, name }),
+				create: (parent, { key, name, ...options }) =>
 					createEditor(parent, {
 						...this.options(),
 						...options,
@@ -220,34 +246,35 @@ export default {
 								this.emitValue(this.own.code, { ...this.own.snippets, [name]: value });
 							}
 						},
+						onFocus: () => {
+							this.cursor = key;
+						},
 						placeholder: null,
 						placeholders: () => this.partPlaceholders(name),
-						snippets: () => this.allSnippets.filter((snippet) => snippet.name !== name)
+						snippets: () => this.snippetsFor(name)
 					}),
+				created: ({ bar, key, name }) => {
+					// the element stays as it is, Vue only puts the buttons into it
+					this.opened.push(markRaw({ bar, key, name }));
+				},
 				icons: this.$panel.urls.icons,
 				phrases: {
-					change: this.$t("grommasdietz.code.inherit.change"),
 					fold: this.$t("grommasdietz.code.fold"),
-					inherited: this.$t("grommasdietz.code.part.inherited"),
 					loop: this.$t("grommasdietz.code.part.loop"),
+					change: this.$t("grommasdietz.code.inherit.change"),
+					inherited: this.$t("grommasdietz.code.part.inherited"),
 					own: this.$t("grommasdietz.code.part.own"),
 					reset: this.$t("grommasdietz.code.inherit.reset"),
 					unfold: this.$t("grommasdietz.code.unfold")
 				},
 				placeholders: () => this.placeholders,
-				released: (editor) => {
-					if (editor && editor === this.scopeEditor) {
-						this.leave();
-					}
+				released: ({ key }) => {
+					this.opened = this.opened.filter((part) => part.key !== key);
 				},
 				reset: (name) => {
 					const { [name]: removed, ...snippets } = this.own.snippets;
 
 					this.emitValue(this.own.code, snippets);
-				},
-				scope: (name, editor) => {
-					this.scope = name;
-					this.scopeEditor = editor;
 				},
 				snippet: (name) => this.part(name),
 				snippets: () => this.allSnippets
@@ -272,8 +299,8 @@ export default {
 				}
 			},
 			onFocus: () => {
+				this.cursor = "";
 				this.isEditing = this.isLocked === false;
-				this.leave();
 			},
 			value: this.code
 		});
@@ -293,7 +320,21 @@ export default {
 		async change() {
 			this.emitValue(this.inherit, this.own.snippets);
 			await this.$nextTick();
-			this.focus();
+			this.editor.view.focus();
+		},
+		/**
+		 * Takes over the inherited code of a snippet to change it. It gets
+		 * the focus once the Panel has the new value, see `allSnippets`.
+		 */
+		changePart({ code, key, name }) {
+			this.changing = key;
+			this.emitValue(this.own.code, { ...this.own.snippets, [name]: code });
+		},
+		/**
+		 * The editor of the code, "", or of an open snippet
+		 */
+		editorOf(key) {
+			return key === "" ? this.editor : (this.parts?.hosts.get(key)?.editor ?? null);
 		},
 		/**
 		 * Code alone, or the code with the changed snippets, sorted as PHP
@@ -312,12 +353,19 @@ export default {
 				snippets: Object.fromEntries(names.map((name) => [name, snippets[name]]))
 			});
 		},
+		/**
+		 * Kirby calls this for each click into the field, also into an open
+		 * snippet or onto a button. The focus stays where it is inside the
+		 * field, otherwise a snippet could not keep the cursor.
+		 */
 		focus() {
+			const active = this.$el.ownerDocument.activeElement;
+
+			if (active && active !== this.$el.ownerDocument.body && this.$el.contains(active)) {
+				return;
+			}
+
 			this.editor?.view.focus();
-		},
-		leave() {
-			this.scope = null;
-			this.scopeEditor = null;
 		},
 		/**
 		 * Keeps shortcuts of the editor from the Panel, such as `Esc`, which
@@ -326,12 +374,6 @@ export default {
 		onKeydown(event) {
 			if (event.defaultPrevented || event.key === "Escape") {
 				event.stopPropagation();
-			}
-		},
-		// the code around the snippets, also while it is locked
-		onMousedown(event) {
-			if (event.target.closest(".cm-code-part") === null) {
-				this.leave();
 			}
 		},
 		/**
@@ -371,29 +413,36 @@ export default {
 			};
 		},
 		/**
-		 * Placeholders for a snippet, which can be anywhere: none is required,
-		 * as in `Placeholders::forSnippets()`. The snippet of a list has the
-		 * fields of its entries first, those of other lists only as
-		 * suggestions.
+		 * The placeholder with fields that prints a snippet of its name
+		 */
+		ownerOf(name) {
+			return this.placeholders.find((placeholder) => placeholder.name === name && placeholder.fields?.length > 0);
+		},
+		/**
+		 * Placeholders for a snippet: none is required, as in
+		 * `Placeholders::forSnippets()`. The snippet of a list or of a
+		 * placeholder with fields prints an entry, so only its fields have
+		 * buttons and come first, as they do in `Template`. The others are
+		 * suggested, the buttons above the code have them. Another snippet
+		 * can be anywhere, so it also knows the fields of all lists.
 		 */
 		partPlaceholders(name) {
-			const names = this.placeholders.map((placeholder) => placeholder.name);
-			const own = this.placeholders.find((placeholder) => placeholder.name === name && placeholder.list);
-			const fields = this.placeholders
-				.filter(({ list }) => list)
-				.flatMap(({ fields }) => fields)
-				.filter((field, index, all) => names.includes(field.name) === false && all.findIndex(({ name }) => name === field.name) === index)
-				.map((field) => ({
-					...field,
-					hidden: own?.fields.some(({ name }) => name === field.name) !== true,
-					isField: own?.fields.some(({ name }) => name === field.name) === true
-				}));
+			const loose = (placeholder, options) => ({ ...placeholder, multiple: true, required: false, ...options });
+			const fields = this.ownerOf(name)?.fields ?? [];
+			const names = fields.map((field) => field.name);
+			const others = fields.length > 0
+				? []
+				: this.placeholders
+						.filter(({ list }) => list)
+						.flatMap(({ fields }) => fields)
+						.filter((field, index, all) => all.findIndex(({ name }) => name === field.name) === index);
 
-			return [...fields.filter(({ isField }) => isField), ...this.placeholders, ...fields.filter(({ isField }) => !isField)].map((placeholder) => ({
-				...placeholder,
-				multiple: true,
-				required: false
-			}));
+			return [
+				...fields.map((field) => loose(field, { isField: true })),
+				...[...this.placeholders, ...others]
+					.filter((placeholder, index, all) => names.includes(placeholder.name) === false && all.findIndex(({ name }) => name === placeholder.name) === index)
+					.map((placeholder) => loose(placeholder, { hidden: true }))
+			];
 		},
 		phrases() {
 			const t = (key) => this.$t(`grommasdietz.code.search.${key}`);
@@ -414,24 +463,18 @@ export default {
 				unfold: this.$t("grommasdietz.code.unfold")
 			};
 		},
-		/**
-		 * Shows a placeholder in the editor in use. One in a snippet opens
-		 * the snippet below its tag.
-		 */
-		show(tag) {
-			const target = this.target();
-
-			target.select(tag.from, tag.to);
-
-			if (tag.isNested && this.parts) {
-				this.parts.reveal(tag.snippet, target.view);
-			}
+		snippetsFor(name) {
+			return this.allSnippets.filter((snippet) => snippet.name !== name);
 		},
 		/**
-		 * The editor in use, for the placeholders
+		 * The editor where the buttons above the code insert: the one that
+		 * had the cursor last, unless it is gone or locked
 		 */
 		target() {
-			return (this.scope && this.scopeEditor) || this.editor;
+			const editor = this.editorOf(this.cursor);
+			const isLocked = this.parts?.hosts.get(this.cursor)?.isLocked === true;
+
+			return editor && !isLocked ? editor : this.editor;
 		}
 	}
 };
@@ -440,15 +483,34 @@ export default {
 <style>
 .k-code-input {
 	--code-input-min: 5rem;
+	/* leaves room for the header, so the placeholders always stay in view */
+	--code-input-max: calc(100vh - 12rem);
 
 	display: flex;
 	flex-direction: column;
-	/* leaves room for the header, so the placeholders always stay in view */
-	max-height: calc(100vh - 12rem);
+	/* the size of the field, as long as there is room for it. A larger
+	   one would cut off the end of the code. */
+	min-height: min(var(--code-input-min), var(--code-input-max));
+	max-height: var(--code-input-max);
 	color: var(--code-theme-text);
 	background: var(--code-theme-background);
 	border-radius: var(--input-rounded);
 	overflow: hidden;
+}
+/*
+  In the form next to Kirby's preview, the field fits below the header, so
+  the form does not scroll: 3.5rem for the header of the view and 0.75rem
+  below it, 2.25rem and two borders for the form's own header, and the
+  form's padding of 1.5rem and 3rem around the label of 2rem.
+*/
+.k-preview-form-body .k-code-input {
+	--code-input-max: calc(100vh - 13rem - 2px);
+}
+/* narrower, the preview is above the form, each with half of the height */
+@media screen and (width < 60rem) {
+	.k-preview-view-grid:has(.k-preview-browser) .k-preview-form-body .k-code-input {
+		--code-input-max: calc(50vh - 11.25rem - 2px);
+	}
 }
 .k-code-input[data-mode="light"] {
 	color-scheme: light;
@@ -468,21 +530,24 @@ export default {
 .k-code-input[data-size="huge"] {
 	--code-input-min: 45rem;
 }
+/* the editor fills the field below the bars above it */
 .k-code-input-editor {
 	display: flex;
+	flex: 1 1 auto;
 	flex-direction: column;
 	min-height: 0;
 }
 .k-code-input .cm-editor {
-	min-height: min(var(--code-input-min), 100%);
-	flex: 0 1 auto;
+	min-height: 0;
+	flex: 1 1 auto;
 	line-height: 1.6;
 }
 .k-code-input .cm-editor.cm-focused {
 	outline: 0;
 }
 .k-code-input .cm-scroller {
-	min-height: var(--code-input-min);
+	flex: 1 1 auto;
+	min-height: 0;
 	font-family: var(--font-mono);
 	font-size: var(--text-xs);
 	line-height: inherit;
@@ -619,12 +684,19 @@ export default {
 	font-family: var(--font-sans);
 	font-size: var(--text-xs);
 }
-.cm-code-part-label {
-	font-weight: var(--font-bold);
+.cm-code-part-header[hidden] {
+	display: none;
 }
 .cm-code-part-state {
 	margin-inline-end: auto;
 	opacity: 0.6;
+}
+/* the placeholders of a snippet, as above the code itself */
+.cm-code-part-bar {
+	font-family: var(--font-sans);
+}
+.cm-code-part-bar > .k-code-placeholders {
+	padding-inline-start: var(--spacing-3);
 }
 .cm-code-part-button {
 	display: inline-flex;
