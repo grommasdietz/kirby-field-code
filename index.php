@@ -3,16 +3,31 @@
 use GrommasDietz\Code\Field\CodeField;
 use Kirby\Cms\App;
 
-load([
-    'GrommasDietz\\Code\\AsWritten'        => 'src/AsWritten.php',
-    'GrommasDietz\\Code\\Field\\CodeField' => 'src/Field/CodeField.php',
-    'GrommasDietz\\Code\\Filters'          => 'src/Filters.php',
-    'GrommasDietz\\Code\\Markup'           => 'src/Markup.php',
-    'GrommasDietz\\Code\\Placeholders'     => 'src/Placeholders.php',
-    'GrommasDietz\\Code\\Tag'              => 'src/Tag.php',
-    'GrommasDietz\\Code\\Template'         => 'src/Template.php',
-    'GrommasDietz\\Code\\Theme'            => 'src/Theme.php',
-], __DIR__);
+// Composer installations and the development playground already autoload the plugin and
+// its dependencies. Only a manual installation loads the plugin's own vendor folder, so the development
+// packages of a checkout never replace the site's.
+if (!class_exists(\GrommasDietz\Code\AsWritten::class)) {
+    $autoload = __DIR__ . '/vendor/autoload.php';
+
+    if (is_file($autoload)) {
+        require_once $autoload;
+    } else {
+        spl_autoload_register(static function (string $class): void {
+            $prefix = 'GrommasDietz\\Code\\';
+
+            if (!str_starts_with($class, $prefix)) {
+                return;
+            }
+
+            $relative = substr($class, strlen($prefix));
+            $file = __DIR__ . '/lib/' . str_replace('\\', '/', $relative) . '.php';
+
+            if (is_file($file)) {
+                require_once $file;
+            }
+        });
+    }
+}
 
 App::plugin(
     name: 'grommasdietz/code',

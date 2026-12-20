@@ -1,0 +1,8 @@
+{
+  "playwright.configPath": "playwright.config.ts",
+  "intelephense.environment.includePaths": [
+    "vendor",
+    "playground/kirby",
+    "playground/site"
+  ]
+}

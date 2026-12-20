@@ -10,8 +10,8 @@ use Kirby\Cms\Page;
 use Kirby\Filesystem\Dir;
 use Kirby\Form\Form;
 
-$base = dirname(__DIR__, 4);
-require $base . '/vendor/autoload.php';
+require dirname(__DIR__) . '/vendor/autoload.php';
+$plugins = require __DIR__ . '/Support/plugins.php';
 $root = sys_get_temp_dir() . '/code-' . bin2hex(random_bytes(6));
 
 $check = static function (bool $condition, string $message): void {
@@ -22,7 +22,7 @@ $check = static function (bool $condition, string $message): void {
 
 try {
     $app = new App([
-        'roots'      => ['index' => $root, 'plugins' => $base . '/site/plugins', 'runtime' => $root . '/runtime'],
+        'roots'      => ['index' => $root, 'plugins' => $plugins, 'runtime' => $root . '/runtime'],
         'options'    => [
             'grommasdietz.code.filters' => ['shout' => static fn (string $value): string => strtoupper($value) . '!', 'wrap' => static fn (string $value, string|null $text): string => $text . $value . $text],
             'grommasdietz.code.themes'  => ['house' => ['mode' => 'dark', 'tag' => '#f00']],

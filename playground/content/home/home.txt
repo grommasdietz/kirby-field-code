@@ -1,0 +1,9 @@
+Title: Home
+
+----
+
+Text: Welcome to the Kirby plugin playground. Use this page to confirm that the test environment renders Kirby content correctly.
+
+----
+
+Uuid: 4kjvlfqv62y3e9s6

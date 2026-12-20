@@ -1,2 +1,61 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# GitHub tag archives and Composer exports contain only runtime plugin files.
+
+# Git / GitHub
+.DS_Store export-ignore
+.gitattributes export-ignore
+.github/ export-ignore
+.gitignore export-ignore
+__MACOSX/ export-ignore
+
+# Playground (development-only)
+playground/ export-ignore
+
+# Dev tooling
+.editorconfig export-ignore
+.husky/ export-ignore
+.markdownlint.json export-ignore
+.node-version export-ignore
+.php-cs-fixer.cache export-ignore
+.php-cs-fixer.dist.php export-ignore
+.phpunit.cache/ export-ignore
+.prettierignore export-ignore
+.releaserc export-ignore
+.vscode/ export-ignore
+commitlint.config.cjs export-ignore
+eslint.config.cjs export-ignore
+kirbyup.config.mjs export-ignore
+phpunit.compat.xml.dist export-ignore
+phpunit.xml.dist export-ignore
+playwright.config.ts export-ignore
+postcss.config.cjs export-ignore
+psalm.stubs.php export-ignore
+psalm.xml.dist export-ignore
+
+# Dependency manager metadata (not needed at runtime)
+composer.lock export-ignore
+node_modules/ export-ignore
+package.json export-ignore
+.pnpmfile.cjs export-ignore
+pnpm-lock.yaml export-ignore
+pnpm-workspace.yaml export-ignore
+playwright-report/ export-ignore
+test-results/ export-ignore
+tsconfig.json export-ignore
+vendor/ export-ignore
+kirby/ export-ignore
+
+# Markdown (development only)
+AGENTS.md export-ignore
+CONTRIBUTING.md export-ignore
+SECURITY.md export-ignore
+STYLE_GUIDE.md export-ignore
+
+# Source + tests (runtime artifacts are index.php, compiled index.{js,css}, and PHP in lib/)
+build/ export-ignore
+dist/ export-ignore
+index.dev.js export-ignore
+docs/ export-ignore
+licenses/ export-ignore
+src/ export-ignore
+tests/ export-ignore
+tools/ export-ignore

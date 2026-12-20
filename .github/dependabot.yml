@@ -1,0 +1,86 @@
+---
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      node-toolchain:
+        applies-to: version-updates
+        patterns:
+          - '*'
+      node-toolchain-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+    commit-message:
+      prefix: chore
+      include: scope
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    rebase-strategy: auto
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+      include: scope
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      php-dependencies:
+        applies-to: version-updates
+        patterns:
+          - '*'
+      php-dependencies-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+    rebase-strategy: auto
+  - package-ecosystem: composer
+    directory: /playground
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+      include: scope
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      php-dependencies:
+        applies-to: version-updates
+        patterns:
+          - '*'
+      php-dependencies-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+    rebase-strategy: auto
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+      include: scope
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+      actions-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+    rebase-strategy: auto

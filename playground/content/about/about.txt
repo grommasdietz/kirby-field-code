@@ -1,0 +1,9 @@
+Title: About
+
+----
+
+Text: This sample page demonstrates how Kirby renders secondary pages inside the playground.
+
+----
+
+Uuid: j1c6f1f2dlm5d9fa

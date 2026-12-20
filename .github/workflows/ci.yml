@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    uses: grommasdietz/.github/.github/workflows/kirby-plugin.yml@v1
+    permissions:
+      actions: write
+      contents: write
+      issues: write
+      pull-requests: write
+    with:
+      php: '8.3'
+      browsers: chromium
+      compatibility: '[{"php": "8.6"}]'
+      release: false
+    secrets: inherit

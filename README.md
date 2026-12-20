@@ -1,15 +1,20 @@
-# Code
+# Kirby Code
 
 A field for code in the Panel, with suggestions, colors and placeholders. It also has the small template language that fills these placeholders.
-
-## Classification
-
-- Scope: `project-specific (custom)`
-- Mode: `opt-in`
 
 ## Requirements
 
 - Kirby 6.0.1 or later, below 7. Checked against Kirby 6.0.2
+- PHP 8.3 or later
+
+## Installation
+
+The repository is private for now. Add it to the `composer.json` of the site and require the plugin:
+
+```bash
+composer config repositories.kirby-code vcs https://github.com/grommasdietz/kirby-code
+composer require grommasdietz/kirby-code:dev-main
+```
 
 ---
 
@@ -27,20 +32,20 @@ fields:
     classes: html
 ```
 
-| Property       | Value                                                                                                           | Default |
-| -------------- | --------------------------------------------------------------------------------------------------------------- | ------- |
-| `language`     | `html`, `css`, `js`, `json`, `php` or `yaml`. The code is only stored, never executed                           | `html`  |
-| `theme`        | `auto`, `light`, `dark` or a [theme](#themes)                                                                   | config  |
-| `placeholders` | [Placeholders](#placeholders), as a list or a query that returns one                                            | none    |
-| `snippets`     | [Snippets](#snippets), as a list or a query that returns one                                                    | none    |
-| `editSnippets` | Whether the field changes the snippets as well, each one below the line that prints it, see [Snippets](#snippets) | `false` |
-| `inherit`      | Query for the code that applies as long as the field is empty, see [Inherited code](#inherited-code)            | none    |
-| `inspect`      | Shows the elements under the pointer in the preview: `true`, or a query for the name of a snippet, see [Preview](#preview) | none |
-| `classes`      | Name of a field in the same form whose class names are suggested: one with CSS for HTML, or the other way round | none    |
-| `library`      | Query for more code whose class names are suggested, such as the CSS of another page                            | none    |
-| `files`        | Names of files to suggest in `src="…"` and `url(…)`, as a list or a query that returns one                      | none    |
-| `lineNumbers`  | Whether the lines have numbers                                                                                  | `true`  |
-| `size`         | Height of an empty field: `small`, `medium`, `large` or `huge`                                                  | none    |
+| Property       | Value                                                                                                                      | Default |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `language`     | `html`, `css`, `js`, `json`, `php` or `yaml`. The code is only stored, never executed                                      | `html`  |
+| `theme`        | `auto`, `light`, `dark` or a [theme](#themes)                                                                              | config  |
+| `placeholders` | [Placeholders](#placeholders), as a list or a query that returns one                                                       | none    |
+| `snippets`     | [Snippets](#snippets), as a list or a query that returns one                                                               | none    |
+| `editSnippets` | Whether the field changes the snippets as well, each one below the line that prints it, see [Snippets](#snippets)          | `false` |
+| `inherit`      | Query for the code that applies as long as the field is empty, see [Inherited code](#inherited-code)                       | none    |
+| `inspect`      | Shows the elements under the pointer in the preview: `true`, or a query for the name of a snippet, see [Preview](#preview) | none    |
+| `classes`      | Name of a field in the same form whose class names are suggested: one with CSS for HTML, or the other way round            | none    |
+| `library`      | Query for more code whose class names are suggested, such as the CSS of another page                                       | none    |
+| `files`        | Names of files to suggest in `src="…"` and `url(…)`, as a list or a query that returns one                                 | none    |
+| `lineNumbers`  | Whether the lines have numbers                                                                                             | `true`  |
+| `size`         | Height of an empty field: `small`, `medium`, `large` or `huge`                                                             | none    |
 
 All other properties are those of a text field, such as `required` or `help`. The field grows with its code up to the height of the window, then the code scrolls inside it. The sizes are the heights of Kirby's textarea. In a low window, the field stays below the height of the window, so the end of the code can still be reached. In the form next to Kirby's preview, the field fits below the header of the form, so only the code scrolls, not the form.
 
@@ -52,20 +57,20 @@ The editor is [CodeMirror](https://codemirror.net), which CodePen uses as well:
 - Closing tags, brackets and quotes are added
 - A new name in an opening or closing tag changes the other one as well
 
-| Keys                          | Effect                                      |
-| ----------------------------- | ------------------------------------------- |
-| `Cmd`/`Ctrl` `D`              | Selects the next place with the same text   |
-| `Cmd`/`Ctrl` click            | Adds a cursor                               |
-| `Alt` drag                    | Selects a column                            |
-| `Cmd`/`Ctrl` `/`              | Turns the line into a comment               |
-| `Alt` `Up` or `Down`          | Moves the line                              |
-| `Cmd`/`Ctrl` `F`              | Searches and replaces                       |
-| `Ctrl` `Space`                | Opens the suggestions                       |
-| `Esc`, then `Tab`             | Leaves the field, as `Tab` indents the line |
+| Keys                 | Effect                                      |
+| -------------------- | ------------------------------------------- |
+| `Cmd`/`Ctrl` `D`     | Selects the next place with the same text   |
+| `Cmd`/`Ctrl` click   | Adds a cursor                               |
+| `Alt` drag           | Selects a column                            |
+| `Cmd`/`Ctrl` `/`     | Turns the line into a comment               |
+| `Alt` `Up` or `Down` | Moves the line                              |
+| `Cmd`/`Ctrl` `F`     | Searches and replaces                       |
+| `Ctrl` `Space`       | Opens the suggestions                       |
+| `Esc`, then `Tab`    | Leaves the field, as `Tab` indents the line |
 
 ### Preview
 
-With `inspect`, the pointer over the code shows its elements in Kirby's preview next to the form, as the developer tools of a browser do: margin, border, padding and content in their colors, with the name and size in millimeters. The areas are filled up to the pixels of the screen, so there is no gap between them. In HTML, this works for a tag, a placeholder, a section or a snippet. In CSS, it shows the elements of the selector under the pointer, or of the whole rule, and the sheets with their margins for `@page`. Where the preview shows pages, as [custom-pdf](../custom-pdf/README.md#pages-in-the-preview) does, an element appears on each page that shows it, such as a repeated table head, and only the part that its page shows.
+With `inspect`, the pointer over the code shows its elements in Kirby's preview next to the form, as the developer tools of a browser do: margin, border, padding and content in their colors, with the name and size in millimeters. The areas are filled up to the pixels of the screen, so there is no gap between them. In HTML, this works for a tag, a placeholder, a section or a snippet. In CSS, it shows the elements of the selector under the pointer, or of the whole rule, and the sheets with their margins for `@page`. Where the preview shows pages, as [kirby-pdf](https://github.com/grommasdietz/kirby-pdf#pages-in-the-preview) does, an element appears on each page that shows it, such as a repeated table head, and only the part that its page shows.
 
 ```yaml
 html:
@@ -79,7 +84,7 @@ header:
 
 CSS needs nothing else. For HTML, the preview has to give each element its place in the code with [`Template::mark()`](#template). Without a preview, nothing happens.
 
-Other plugins draw the same boxes with `window.panel.plugins.thirdParty.codeInspect`: `show({ selector, title })` for the elements of a selector, with `title` as their name in the label, and `hide()`. [custom-layouts](../custom-layouts/README.md#additional-pages) uses it for placeholders in texts.
+Other plugins draw the same boxes with `window.panel.plugins.thirdParty.codeInspect`: `show({ selector, title })` for the elements of a selector, with `title` as their name in the label, and `hide()`. [kirby-layouts](https://github.com/grommasdietz/kirby-layouts#additional-pages) uses it for placeholders in texts.
 
 ### Inherited code
 
@@ -140,15 +145,15 @@ Each one that the code does not have yet has a button above it, and a click inse
 
 The buttons come in groups: the required ones in orange, the optional ones and the snippets. In the snippet of a list, the fields of each entry, see [Snippets](#snippets).
 
-| Property   | Value                                                                                            |
-| ---------- | ------------------------------------------------------------------------------------------------ |
-| `label`    | Text or key of a translation. A placeholder with nothing else can be just its label              |
-| `required` | The code needs it. Without it, the field is invalid                                              |
-| `multiple` | Whether it can be there more than once. By default, required ones and lists cannot               |
-| `list`     | Whether it repeats, with `fields` for each entry                                                 |
-| `fields`   | Placeholders inside, for `{{ sender.name }}` or a section                                        |
-| `hidden`   | Whether it has no button, only a suggestion                                                      |
-| `type`     | `date` for a value that takes the [formats](#formats) of a date                                  |
+| Property   | Value                                                                               |
+| ---------- | ----------------------------------------------------------------------------------- |
+| `label`    | Text or key of a translation. A placeholder with nothing else can be just its label |
+| `required` | The code needs it. Without it, the field is invalid                                 |
+| `multiple` | Whether it can be there more than once. By default, required ones and lists cannot  |
+| `list`     | Whether it repeats, with `fields` for each entry                                    |
+| `fields`   | Placeholders inside, for `{{ sender.name }}` or a section                           |
+| `hidden`   | Whether it has no button, only a suggestion                                         |
+| `type`     | `date` for a value that takes the [formats](#formats) of a date                     |
 
 Placeholders that do not exist, unknown formats and sections without an end are errors as well. As for any other field, Kirby saves a draft with errors, but does not publish it.
 
@@ -189,13 +194,13 @@ echo (new Template($page->html()->value()))->render([
 ]);
 ```
 
-| Code                             | Effect                                                                                |
-| -------------------------------- | ------------------------------------------------------------------------------------- |
-| `{{ name }}`                     | Prints a value, escaped and with its line breaks. A list prints its snippet for each entry |
-| `{{ sender.name }}`              | Prints a value inside another one                                                     |
-| `{{# rows }}…{{/ rows }}`        | Repeats for each entry of a list, or prints once if there is a value, e.g. for an optional part |
-| `{{^ rows }}…{{/ rows }}`        | Prints if there is no value                                                           |
-| `{{> header }}`                  | Prints a snippet, with the values that apply at this place                            |
+| Code                      | Effect                                                                                          |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| `{{ name }}`              | Prints a value, escaped and with its line breaks. A list prints its snippet for each entry      |
+| `{{ sender.name }}`       | Prints a value inside another one                                                               |
+| `{{# rows }}…{{/ rows }}` | Repeats for each entry of a list, or prints once if there is a value, e.g. for an optional part |
+| `{{^ rows }}…{{/ rows }}` | Prints if there is no value                                                                     |
+| `{{> header }}`           | Prints a snippet, with the values that apply at this place                                      |
 
 The second argument has the snippets. There are no other expressions besides [formats](#formats), so the code cannot reach anything but its values. An unknown name stays visible in the output, as does a snippet inside itself.
 
@@ -211,14 +216,14 @@ echo (new Template(Template::mark($html)))->render($values, $snippets);
 
 A pipe formats a value, as in Twig, Liquid or Jinja:
 
-| Code                             | Effect                                                                     |
-| -------------------------------- | -------------------------------------------------------------------------- |
-| `{{ date }}`                     | A date in the language of the page, `01.12.2026` (`medium`)                |
-| `{{ date \| short }}`            | `01.12.26`                                                                 |
-| `{{ date \| long }}`             | `1. Dezember 2026`                                                         |
-| `{{ date \| full }}`             | `Dienstag, 1. Dezember 2026`                                               |
-| `{{ date \| date("MMMM y") }}`   | `Dezember 2026`, with a [pattern of ICU](https://unicode-org.github.io/icu/userguide/format_parse/datetime/#date-field-symbol-table) |
-| `{{ name \| upper }}`            | `NAME`, and `lower` for `name`                                             |
+| Code                           | Effect                                                                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `{{ date }}`                   | A date in the language of the page, `01.12.2026` (`medium`)                                                                          |
+| `{{ date \| short }}`          | `01.12.26`                                                                                                                           |
+| `{{ date \| long }}`           | `1. Dezember 2026`                                                                                                                   |
+| `{{ date \| full }}`           | `Dienstag, 1. Dezember 2026`                                                                                                         |
+| `{{ date \| date("MMMM y") }}` | `Dezember 2026`, with a [pattern of ICU](https://unicode-org.github.io/icu/userguide/format_parse/datetime/#date-field-symbol-table) |
+| `{{ name \| upper }}`          | `NAME`, and `lower` for `name`                                                                                                       |
 
 A date is a `DateTimeInterface`, a timestamp or a text that starts with a day, such as `2026-12-01`. Formats follow each other, `{{ date | date("y") | upper }}`. One that is not a date or text leaves the value as it is. The config adds formats, each one a function that gets the value and the text in brackets:
 
@@ -235,12 +240,12 @@ To show the code with the names instead of values, render it with `Placeholders:
 
 ## Development
 
-The editor is in [src](src). `pnpm build:panel` bundles it with CodeMirror into `index.js`, about 220 KB compressed, which the browser keeps until it changes.
+The editor is in [src](src). `pnpm build` bundles it with CodeMirror into `index.js`, about 220 KB compressed, which the browser keeps until it changes.
 
 ## Tests
 
-`composer verify:code` checks the template, formats, placeholders, snippets, themes and the field, `pnpm test:code` the suggestions, also of formats, renamed tags, snippets in the code and what the pointer shows in the preview.
+`composer test:checks` checks the template, formats, placeholders, snippets, themes and the field, `pnpm test:editor` the suggestions, also of formats, renamed tags, snippets in the code and what the pointer shows in the preview.
 
 ## License
 
-[GD Proprietary License](LICENSE.md) © Grommas Dietz
+[GD Commercial Plugin License](LICENSE.md) © Grommas Dietz

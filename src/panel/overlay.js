@@ -66,7 +66,7 @@ const layer = (doc) => {
 
 /**
  * The elements of a selector that can be seen. For `@page`, the sheets of
- * the pages of a PDF, see `custom-pdf`, or the one long sheet.
+ * the pages of a PDF, see `kirby-pdf`, or the one long sheet.
  */
 const select = (doc, { page, selector }) => {
 	if (page) {
@@ -89,7 +89,7 @@ const select = (doc, { page, selector }) => {
 
 /**
  * How much the transforms around an element scale it, such as the sheet
- * of `custom-layouts` or the pages of `custom-pdf`
+ * of `kirby-layouts` or the pages of `kirby-pdf`
  */
 const scaleOf = (view, element, cache) => {
 	if (element?.nodeType !== 1) {
