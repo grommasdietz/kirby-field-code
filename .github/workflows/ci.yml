@@ -22,5 +22,4 @@ jobs:
       php: '8.3'
       browsers: chromium
       compatibility: '[{"php": "8.6"}]'
-      release: false
     secrets: inherit

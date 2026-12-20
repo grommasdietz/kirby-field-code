@@ -3,7 +3,7 @@
     "description": "A field for HTML, CSS and other code, with placeholders",
     "version": "1.0.0",
     "type": "kirby-plugin",
-    "license": "proprietary",
+    "license": "MIT",
     "authors": [
         {
             "name": "Grommas Dietz",
