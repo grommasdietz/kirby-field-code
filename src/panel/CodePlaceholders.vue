@@ -56,7 +56,7 @@ export default {
 	emits: ["insert"],
 	computed: {
 		ariaLabel() {
-			const text = this.$t("grommasdietz.code.placeholders");
+			const text = this.$t("grommasdietz.field-code.placeholders");
 
 			return this.label ? `${text}: ${this.label}` : text;
 		},
@@ -65,14 +65,14 @@ export default {
 		 */
 		groups() {
 			const groups = [
-				["required", this.$t("grommasdietz.code.required"), ({ required }) => required],
+				["required", this.$t("grommasdietz.field-code.required"), ({ required }) => required],
 				[
 					"fields",
-					this.$t(this.isList ? "grommasdietz.code.fields.each" : "grommasdietz.code.fields"),
+					this.$t(this.isList ? "grommasdietz.field-code.fields.each" : "grommasdietz.field-code.fields"),
 					({ isField }) => isField
 				],
-				["optional", this.$t("grommasdietz.code.optional"), ({ isField, isSnippet, required }) => !required && !isField && !isSnippet],
-				["snippets", this.$t("grommasdietz.code.snippets"), ({ isSnippet }) => isSnippet]
+				["optional", this.$t("grommasdietz.field-code.optional"), ({ isField, isSnippet, required }) => !required && !isField && !isSnippet],
+				["snippets", this.$t("grommasdietz.field-code.snippets"), ({ isSnippet }) => isSnippet]
 			];
 
 			return groups
@@ -124,7 +124,7 @@ export default {
 						options: actions.length > 1 ? actions : [],
 						required: item.required,
 						theme: item.required ? "notice" : undefined,
-						title: `${item.label}: ${this.$t(item.required ? "grommasdietz.code.required" : "grommasdietz.code.insert")}`
+						title: `${item.label}: ${this.$t(item.required ? "grommasdietz.field-code.required" : "grommasdietz.field-code.insert")}`
 					};
 				});
 		},
@@ -178,12 +178,12 @@ export default {
 			const markup = snippet?.code?.trim();
 			const inside = this.missing({ fields, list, name }).map((field) => add(`{{ ${name}.${field.name} }}`, field.label));
 			const groups = [
-				snippet ? [add(insert, this.$t("grommasdietz.code.insert"), "add", true)] : [],
+				snippet ? [add(insert, this.$t("grommasdietz.field-code.insert"), "add", true)] : [],
 				markup
 					? [
 							add(
 								fields.length > 0 ? `{{# ${name} }}\n${markup}\n{{/ ${name} }}` : markup,
-								this.$t("grommasdietz.code.insert.markup"),
+								this.$t("grommasdietz.field-code.insert.markup"),
 								"code",
 								true
 							)
@@ -195,7 +195,7 @@ export default {
 			// one without snippet and fields inserts its name
 			return groups.length > 0
 				? groups.flatMap((group, index) => (index ? ["-", ...group] : group))
-				: [add(insert, this.$t("grommasdietz.code.insert"))];
+				: [add(insert, this.$t("grommasdietz.field-code.insert"))];
 		}
 	}
 };

@@ -9,7 +9,7 @@
 		<!-- also for code that equals the one above, as it stops following it -->
 		<template v-if="inherit && code && !disabled" #options>
 			<k-button
-				:text="$t('grommasdietz.code.inherit.reset')"
+				:text="$t('grommasdietz.field-code.inherit.reset')"
 				icon="undo"
 				size="xs"
 				variant="filled"

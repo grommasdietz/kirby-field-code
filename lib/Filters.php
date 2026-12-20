@@ -21,7 +21,7 @@ use Throwable;
  * - `date("…")`: a date with a pattern of ICU, as in `IntlDateFormatter`
  * - `upper`, `lower`: the text in capitals or small letters
  *
- * A date without a format is `medium`. The option `grommasdietz.code.filters`
+ * A date without a format is `medium`. The option `grommasdietz.field-code.filters`
  * adds more, each a function that gets the value and the text in the
  * brackets. Only these functions run, the code itself cannot call any.
  */
@@ -103,7 +103,7 @@ final class Filters
             'date'  => static fn (mixed $value, string|null $pattern): mixed => self::date($value, $pattern ?? 'medium') ?? $value,
             'lower' => static fn (mixed $value): mixed => is_string($value) === true ? Str::lower($value) : $value,
             'upper' => static fn (mixed $value): mixed => is_string($value) === true ? Str::upper($value) : $value,
-            ...array_filter((array)App::instance()->option('grommasdietz.code.filters', []), static fn (mixed $filter): bool => $filter instanceof Closure),
+            ...array_filter((array)App::instance()->option('grommasdietz.field-code.filters', []), static fn (mixed $filter): bool => $filter instanceof Closure),
         ];
     }
 

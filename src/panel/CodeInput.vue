@@ -16,10 +16,10 @@
 			@insert="(text, isBlock) => target().insert(text, isBlock)"
 		/>
 		<p v-if="isInherited" class="k-code-input-inherited">
-			{{ $t("grommasdietz.code.inherit") }}
+			{{ $t("grommasdietz.field-code.inherit") }}
 			<k-button
 				v-if="!disabled"
-				:text="$t('grommasdietz.code.inherit.change')"
+				:text="$t('grommasdietz.field-code.inherit.change')"
 				icon="edit"
 				size="xs"
 				variant="filled"
@@ -259,13 +259,13 @@ export default {
 				},
 				icons: this.$panel.urls.icons,
 				phrases: {
-					fold: this.$t("grommasdietz.code.fold"),
-					loop: this.$t("grommasdietz.code.part.loop"),
-					change: this.$t("grommasdietz.code.inherit.change"),
-					inherited: this.$t("grommasdietz.code.part.inherited"),
-					own: this.$t("grommasdietz.code.part.own"),
-					reset: this.$t("grommasdietz.code.inherit.reset"),
-					unfold: this.$t("grommasdietz.code.unfold")
+					fold: this.$t("grommasdietz.field-code.fold"),
+					loop: this.$t("grommasdietz.field-code.part.loop"),
+					change: this.$t("grommasdietz.field-code.inherit.change"),
+					inherited: this.$t("grommasdietz.field-code.part.inherited"),
+					own: this.$t("grommasdietz.field-code.part.own"),
+					reset: this.$t("grommasdietz.field-code.inherit.reset"),
+					unfold: this.$t("grommasdietz.field-code.unfold")
 				},
 				placeholders: () => this.placeholders,
 				released: ({ key }) => {
@@ -445,7 +445,7 @@ export default {
 			];
 		},
 		phrases() {
-			const t = (key) => this.$t(`grommasdietz.code.search.${key}`);
+			const t = (key) => this.$t(`grommasdietz.field-code.search.${key}`);
 
 			return {
 				Find: t("find"),
@@ -453,14 +453,14 @@ export default {
 				all: t("all"),
 				"by word": t("word"),
 				close: t("close"),
-				fold: this.$t("grommasdietz.code.fold"),
+				fold: this.$t("grommasdietz.field-code.fold"),
 				"match case": t("case"),
 				next: t("next"),
 				previous: t("previous"),
 				regexp: t("regexp"),
 				replace: t("replace"),
 				"replace all": t("replace.all"),
-				unfold: this.$t("grommasdietz.code.unfold")
+				unfold: this.$t("grommasdietz.field-code.unfold")
 			};
 		},
 		snippetsFor(name) {

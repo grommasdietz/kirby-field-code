@@ -3,7 +3,7 @@ import CodeInput from "./panel/CodeInput.vue";
 import CodePlaceholders from "./panel/CodePlaceholders.vue";
 import { hide, show } from "./panel/overlay.js";
 
-window.panel.plugin("grommasdietz/code", {
+window.panel.plugin("grommasdietz/field-code", {
 	components: {
 		"k-code-field": CodeField,
 		"k-code-input": CodeInput,

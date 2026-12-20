@@ -24,8 +24,8 @@ try {
     $app = new App([
         'roots'      => ['index' => $root, 'plugins' => $plugins, 'runtime' => $root . '/runtime'],
         'options'    => [
-            'grommasdietz.code.filters' => ['shout' => static fn (string $value): string => strtoupper($value) . '!', 'wrap' => static fn (string $value, string|null $text): string => $text . $value . $text],
-            'grommasdietz.code.themes'  => ['house' => ['mode' => 'dark', 'tag' => '#f00']],
+            'grommasdietz.field-code.filters' => ['shout' => static fn (string $value): string => strtoupper($value) . '!', 'wrap' => static fn (string $value, string|null $text): string => $text . $value . $text],
+            'grommasdietz.field-code.themes'  => ['house' => ['mode' => 'dark', 'tag' => '#f00']],
         ],
         'blueprints' => ['pages/template' => ['fields' => [
             'html'  => ['type' => 'code', 'inspect' => true, 'placeholders' => ['name' => ['label' => 'Name', 'required' => true], 'rows' => ['label' => 'Rows', 'list' => true, 'fields' => ['cell' => 'Cell']]]],
@@ -122,7 +122,7 @@ try {
     $check(isset($parts(['snippets' => ['head' => '{{ nope }}']])->errors()['parts']) === true && isset($parts(['snippets' => ['rows' => '{{ name }}']])->errors()['parts']) === true, 'Unknown names in a snippet and mistakes that it makes in the code must be found');
     $check($parts([])->errors() === [] && $parts([])->toStoredValues()['parts'] === '', 'An empty value must follow the code above');
 
-    $themes = $app->option('grommasdietz.code.themes');
+    $themes = $app->option('grommasdietz.field-code.themes');
     $theme  = static fn (string $name): string => Theme::resolve($name, $themes, 'kirby')['mode'];
     $check([$theme('auto'), $theme('light'), $theme('dark'), $theme('github'), $theme('github-dark')] === ['auto', 'light', 'dark', 'auto', 'dark'], 'A theme must follow the Panel or keep its mode');
 

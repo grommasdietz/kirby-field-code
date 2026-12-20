@@ -1,6 +1,6 @@
 # Third-party notices
 
-Kirby Code uses the following third-party dependencies:
+Kirby Field Code uses the following third-party dependencies:
 
 ---
 

@@ -279,11 +279,11 @@ class CodeField extends StringField
      */
     public function theme(): array
     {
-        $default = (string)$this->kirby()->option('grommasdietz.code.theme', 'kirby');
+        $default = (string)$this->kirby()->option('grommasdietz.field-code.theme', 'kirby');
 
         return Theme::resolve(
             $this->theme ?? $default,
-            (array)$this->kirby()->option('grommasdietz.code.themes', []),
+            (array)$this->kirby()->option('grommasdietz.field-code.themes', []),
             $default
         );
     }

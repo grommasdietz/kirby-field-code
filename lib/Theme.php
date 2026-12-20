@@ -5,7 +5,7 @@ namespace GrommasDietz\Code;
 use Kirby\Exception\InvalidArgumentException;
 
 /**
- * Colors of the editor, from the option `grommasdietz.code.themes`
+ * Colors of the editor, from the option `grommasdietz.field-code.themes`
  *
  * A theme follows the light or dark mode of the Panel. `-light` or `-dark`
  * after its name fixes one, e.g. `github-dark`. `auto`, `light` and `dark`
@@ -30,7 +30,7 @@ final class Theme
         }
 
         if (isset($themes[$name]) === false) {
-            throw new InvalidArgumentException(message: 'The theme "' . $name . '" does not exist in grommasdietz.code.themes');
+            throw new InvalidArgumentException(message: 'The theme "' . $name . '" does not exist in grommasdietz.field-code.themes');
         }
 
         $theme  = [...$themes['kirby'] ?? [], ...$themes[$name]];

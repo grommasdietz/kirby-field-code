@@ -21,7 +21,7 @@ use GrommasDietz\Code\Tests\Support\TestEnvironment;
 try {
     $kirby = TestEnvironment::boot();
 
-    if ($kirby->plugin('grommasdietz/code') === null) {
+    if ($kirby->plugin('grommasdietz/field-code') === null) {
         throw new RuntimeException('Plugin registration failed.');
     }
 

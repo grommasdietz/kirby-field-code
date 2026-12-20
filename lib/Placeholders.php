@@ -237,6 +237,6 @@ final class Placeholders
      */
     private static function message(string $type, array $names): string|null
     {
-        return $names !== [] ? I18n::template('grommasdietz.code.' . $type, null, ['names' => implode(', ', array_unique($names))]) : null;
+        return $names !== [] ? I18n::template('grommasdietz.field-code.' . $type, null, ['names' => implode(', ', array_unique($names))]) : null;
     }
 }

@@ -11,7 +11,7 @@ if ($resetCode !== 0) {
     exit($resetCode);
 }
 
-$email = getenv('KIRBY_USER_EMAIL') ?: 'admin@kirby-code.test';
+$email = getenv('KIRBY_USER_EMAIL') ?: 'admin@kirby-field-code.test';
 $password = getenv('KIRBY_USER_PASSWORD') ?: 'playwright';
 $name = getenv('KIRBY_USER_NAME') ?: 'Test Admin';
 $role = getenv('KIRBY_USER_ROLE') ?: 'admin';

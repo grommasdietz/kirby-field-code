@@ -30,7 +30,7 @@ if (!class_exists(\GrommasDietz\Code\AsWritten::class)) {
 }
 
 App::plugin(
-    name: 'grommasdietz/code',
+    name: 'grommasdietz/field-code',
     extends: [
         'fields' => [
             'code' => CodeField::class,

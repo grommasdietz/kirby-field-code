@@ -29,7 +29,7 @@ labels: bug
 
 ## Setup details
 
-**Kirby Code version**
+**Kirby Field Code version**
 
 <!-- Plugin version or commit hash. -->
 

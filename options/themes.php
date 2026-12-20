@@ -3,7 +3,7 @@
 // Colors of the editor: one for both modes, or a pair for light and dark.
 // A missing color is the one of `kirby`. `mode` is `auto`, `light` or
 // `dark`, for a theme that only has colors for one of them. Add themes of
-// the project with the option `grommasdietz.code.themes`.
+// the project with the option `grommasdietz.field-code.themes`.
 return [
     'kirby' => [
         'background'  => 'var(--input-color-back)',

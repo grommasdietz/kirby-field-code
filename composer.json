@@ -1,5 +1,5 @@
 {
-    "name": "grommasdietz/kirby-code",
+    "name": "grommasdietz/kirby-field-code",
     "description": "A field for HTML, CSS and other code, with placeholders",
     "version": "1.0.0",
     "type": "kirby-plugin",
@@ -13,9 +13,9 @@
         }
     ],
     "support": {
-        "issues": "https://github.com/grommasdietz/kirby-code/issues",
-        "source": "https://github.com/grommasdietz/kirby-code",
-        "docs": "https://github.com/grommasdietz/kirby-code/blob/main/README.md"
+        "issues": "https://github.com/grommasdietz/kirby-field-code/issues",
+        "source": "https://github.com/grommasdietz/kirby-field-code",
+        "docs": "https://github.com/grommasdietz/kirby-field-code/blob/main/README.md"
     },
     "keywords": [
         "kirby",
