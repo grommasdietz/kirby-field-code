@@ -2,7 +2,7 @@
 
 ## Users
 
-- [Usage](./usage/index.md): Installation, options and blueprints
+- [Usage](./usage/index.md): The field, themes, placeholders, snippets and the template language
 
 ## Contributors
 
