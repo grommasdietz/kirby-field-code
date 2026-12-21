@@ -1,8 +1,8 @@
 # Agent guide
 
-Repository guide for the Kirby Field Code plugin (`grommasdietz/field-code`).
+Repository guide for the Kirby Code Field plugin (`grommasdietz/field-code`).
 
-## Field Code rules
+## Code Field rules
 
 - **Keep it ready-to-install.** Composer and GitHub tag-archive installs must work without running `composer` or `npm`.
 - Plugin entry: `index.php` registers `App::plugin('grommasdietz/field-code', ...)`. PHP code lives under `lib` (namespace `GrommasDietz\\Code\\`).

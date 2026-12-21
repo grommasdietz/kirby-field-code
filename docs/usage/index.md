@@ -1,6 +1,6 @@
 # Usage
 
-A field for code in the Panel, with suggestions, colors and placeholders. It also has the small template language that fills these placeholders.
+A field for code in the Panel, with suggestions, colors and placeholders. Code with placeholders is a [template](#template) that PHP fills with values.
 
 ---
 
@@ -180,6 +180,8 @@ echo (new Template($page->html()->value()))->render([
 ]);
 ```
 
+The tags are those of [Mustache](https://mustache.github.io/mustache.5.html), with [formats](#formats) as in Twig. They are not Kirby's [query language](https://getkirby.com/docs/guide/blueprints/query-language): they only print the values that PHP passes.
+
 | Code                      | Effect                                                                                          |
 | ------------------------- | ----------------------------------------------------------------------------------------------- |
 | `{{ name }}`              | Prints a value, escaped and with its line breaks. A list prints its snippet for each entry      |
@@ -188,7 +190,7 @@ echo (new Template($page->html()->value()))->render([
 | `{{^ rows }}…{{/ rows }}` | Prints if there is no value                                                                     |
 | `{{> header }}`           | Prints a snippet, with the values that apply at this place                                      |
 
-The second argument has the snippets. There are no other expressions besides [formats](#formats), so the code cannot reach anything but its values. An unknown name stays visible in the output, as does a snippet inside itself.
+The second argument has the snippets, which Mustache calls partials. There are no other expressions besides [formats](#formats), so the code cannot reach anything but its values. An unknown name stays visible in the output, as does a snippet inside itself. Unlike Mustache, a list printed as `{{ rows }}` repeats its snippet, and there are no comments, triple braces or other delimiters. Values that are already HTML pass as `Markup`.
 
 For the [preview](#preview) of a field with `inspect`, `Template::mark($code, $name)` gives each element its place, e.g. `data-code="header:2"` for the third element of the snippet `header`. Mark the code and each snippet with its name, and only in the preview:
 

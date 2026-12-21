@@ -1,6 +1,6 @@
 {
   "name": "grommasdietz/kirby-field-code",
-  "description": "A field for HTML, CSS and other code, with placeholders",
+  "description": "A code field with suggestions and placeholders, rendered as templates in the syntax of Mustache",
   "version": "1.0.0",
   "type": "kirby-plugin",
   "license": "MIT",

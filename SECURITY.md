@@ -1,6 +1,6 @@
 # Security Policy
 
-We take the security of Kirby Field Code seriously.
+We take the security of Kirby Code Field seriously.
 
 ## Supported Versions
 
@@ -8,7 +8,7 @@ Only the latest published release receives security updates. Please upgrade to t
 
 ## Reporting a Vulnerability
 
-Email `security@grommas-dietz.com` with the subject line `Kirby Field Code: Security report`. Include:
+Email `security@grommas-dietz.com` with the subject line `Kirby Code Field: Security report`. Include:
 
 - [ ] A clear description of the issue and potential impact
 - [ ] Steps to reproduce (proof of concept or fixture payloads)

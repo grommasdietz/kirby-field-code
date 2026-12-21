@@ -1,6 +1,6 @@
-# Kirby Field Code
+# Kirby Code Field
 
-A `code` field for the [Kirby CMS](https://getkirby.com) Panel, with suggestions, colors and placeholders, and the small template language that fills these placeholders.
+A `code` field for the [Kirby CMS](https://getkirby.com) Panel, with suggestions, colors and placeholders. Code with placeholders is a template in the syntax of [Mustache](https://mustache.github.io/mustache.5.html), such as `{{ title }}`, which the plugin fills with values in PHP.
 
 ## Requirements
 
@@ -27,11 +27,11 @@ fields:
     language: html
 ```
 
-The editor suggests tags, attributes, CSS properties and class names. [Placeholders](docs/usage/index.md#placeholders) and [snippets](docs/usage/index.md#snippets) turn the code into a template that the [template language](docs/usage/index.md#template) fills.
+The editor suggests tags, attributes, CSS properties and class names. [Placeholders](docs/usage/index.md#placeholders) and [snippets](docs/usage/index.md#snippets) turn the code into a [template](docs/usage/index.md#template), which `Template::render()` fills with values.
 
 ### Documentation
 
-- [Usage](docs/usage/index.md): The field, themes, placeholders, snippets and the template language
+- [Usage](docs/usage/index.md): The field, themes, placeholders, snippets and templates
 
 All guides, including [contributions](docs/contributions/index.md) and [maintenance](docs/maintenance/index.md), are listed in the [documentation](docs/index.md).
 

@@ -102,8 +102,8 @@ if (is_file($outFile)) {
 
 $hasSections = count($sections) > 0;
 $intro = $hasSections
-    ? 'Kirby Field Code uses the following third-party dependencies:'
-    : 'Kirby Field Code does not use any generated third-party dependency notices.';
+    ? 'Kirby Code Field uses the following third-party dependencies:'
+    : 'Kirby Code Field does not use any generated third-party dependency notices.';
 
 $header = <<<MD
 # Third-party notices
