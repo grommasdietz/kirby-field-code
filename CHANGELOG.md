@@ -3,6 +3,12 @@
 > [!NOTE]
 > This file is maintained automatically by semantic-release.
 
+## [1.1.0](https://github.com/grommasdietz/kirby-field-code/compare/v1.0.0...v1.1.0) (2026-12-23)
+
+### Features
+
+* mark code that mail apps do not support with check: email ([34328d0](https://github.com/grommasdietz/kirby-field-code/commit/34328d00b92f983e5c40c5e9b9e53a33e4669365))
+
 ## 1.0.0 (2026-12-20)
 
 ### Features
