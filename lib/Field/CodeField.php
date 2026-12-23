@@ -14,7 +14,16 @@ use Kirby\Reflection\Attributes\Prop;
  */
 class CodeField extends StringField
 {
+    public const array CHECKS    = ['email'];
     public const array LANGUAGES = ['html', 'css', 'js', 'json', 'php', 'yaml'];
+
+    /**
+     * Marks code that will not work where it is used: `email` for HTML and
+     * CSS that mail apps do not support. It never keeps the code from being
+     * saved.
+     */
+    #[Prop]
+    protected string|null $check = null;
 
     /**
      * Name of a field in the same form whose class names are suggested:
@@ -97,6 +106,15 @@ class CodeField extends StringField
      */
     #[Prop]
     protected string|null $theme = null;
+
+    public function check(): string|null
+    {
+        if ($this->check !== null && in_array($this->check, self::CHECKS, true) === false) {
+            throw new InvalidArgumentException(message: 'The check "' . $this->check . '" is not supported by the field "' . $this->name() . '"');
+        }
+
+        return $this->check;
+    }
 
     public function classes(): string|null
     {

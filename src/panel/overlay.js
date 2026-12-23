@@ -223,10 +223,11 @@ const text = (doc, className, content) => {
  * The name and size of the first element, with an arrow when it is out of
  * view. `title` replaces the name.
  */
-const label = (doc, { element, rect, scale }, count, { page, title }) => {
+const label = (doc, { element, rect, scale }, count, { page, title, unit = "mm" }) => {
 	const div = doc.createElement("div");
 	const view = doc.defaultView;
-	const mm = (pixels) => Math.round((pixels / scale / MM) * 10) / 10;
+	const size = (pixels) =>
+		unit === "px" ? Math.round(pixels / scale) : Math.round((pixels / scale / MM) * 10) / 10;
 	const isAbove = rect.top + rect.height < 0;
 	const isBelow = rect.top > view.innerHeight;
 	const arrow = isAbove ? "↑ " : isBelow ? "↓ " : "";
@@ -236,7 +237,7 @@ const label = (doc, { element, rect, scale }, count, { page, title }) => {
 		...[
 			arrow && text(doc, "size", arrow.trim()),
 			name(doc, element, page, title),
-			text(doc, "size", `${mm(rect.width)} × ${mm(rect.height)} mm`),
+			text(doc, "size", `${size(rect.width)} × ${size(rect.height)} ${unit}`),
 			count > 1 && text(doc, "count", `(${count})`)
 		].filter(Boolean)
 	);
@@ -343,7 +344,8 @@ export const hide = () => {
 /**
  * Shows the elements of a selector, or the sheet with `page`, in the
  * preview. `title` is the name in their label, instead of the one of the
- * first element. Without a preview, nothing happens.
+ * first element, and `unit: "px"` gives their size in pixels instead of
+ * millimeters. Without a preview, nothing happens.
  */
 export const show = (target) => {
 	const doc = frame();

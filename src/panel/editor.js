@@ -45,6 +45,7 @@ import {
 } from "@codemirror/view";
 import { tagHighlighter, tags as t } from "@lezer/highlight";
 import classes from "./classes.js";
+import email from "./email.js";
 import files from "./files.js";
 import inspect from "./inspect.js";
 import placeholders from "./placeholders.js";
@@ -110,8 +111,9 @@ const arrow = (phrases, icons) => (isOpen) => {
  *
  * Functions return values that can change: `classes` the code with the class
  * names, `files`, `placeholders` and `snippets` those of the field. With
- * `inspect`, the elements under the pointer show in the preview. `extensions`
- * adds more, such as the parts of `parts.js`.
+ * `inspect`, the elements under the pointer show in the preview. `email`
+ * translates what the check for mail apps says, `null` turns it off.
+ * `extensions` adds more, such as the parts of `parts.js`.
  */
 export default (parent, options) => {
 	const access = new Compartment();
@@ -158,8 +160,13 @@ export default (parent, options) => {
 						language: options.language,
 						placeholders: options.placeholders,
 						snippets: options.snippets,
-						source: options.inspect
+						source: options.inspect,
+						// a mail is for the screen, all other code may be for paper
+						unit: options.email ? "px" : "mm"
 					})
+				: [],
+			options.email && ["css", "html"].includes(options.language)
+				? email(options.email)
 				: [],
 			access.of(locked(options.disabled)),
 			options.extensions ?? [],

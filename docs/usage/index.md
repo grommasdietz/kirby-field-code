@@ -22,6 +22,7 @@ fields:
 | -------------- | -------------------------------------------------------------------------------------------------------------------------- | ------- |
 | `language`     | `html`, `css`, `js`, `json`, `php` or `yaml`. The code is only stored, never executed                                      | `html`  |
 | `theme`        | `auto`, `light`, `dark` or a [theme](#themes)                                                                              | config  |
+| `check`        | `email` marks HTML and CSS that mail apps do not support, see [Mail apps](#mail-apps)                                      | none    |
 | `placeholders` | [Placeholders](#placeholders), as a list or a query that returns one                                                       | none    |
 | `snippets`     | [Snippets](#snippets), as a list or a query that returns one                                                               | none    |
 | `editSnippets` | Whether the field changes the snippets as well, each one below the line that prints it, see [Snippets](#snippets)          | `false` |
@@ -43,20 +44,21 @@ The editor is [CodeMirror](https://codemirror.net):
 - Closing tags, brackets and quotes are added
 - A new name in an opening or closing tag changes the other one as well
 
-| Keys                 | Effect                                      |
-| -------------------- | ------------------------------------------- |
-| `Cmd`/`Ctrl` `D`     | Selects the next place with the same text   |
-| `Cmd`/`Ctrl` click   | Adds a cursor                               |
-| `Alt` drag           | Selects a column                            |
-| `Cmd`/`Ctrl` `/`     | Turns the line into a comment               |
-| `Alt` `Up` or `Down` | Moves the line                              |
-| `Cmd`/`Ctrl` `F`     | Searches and replaces                       |
-| `Ctrl` `Space`       | Opens the suggestions                       |
-| `Esc`, then `Tab`    | Leaves the field, as `Tab` indents the line |
+| Keys                 | Effect                                           |
+| -------------------- | ------------------------------------------------ |
+| `Cmd`/`Ctrl` `D`     | Selects the next place with the same text        |
+| `Cmd`/`Ctrl` click   | Adds a cursor                                    |
+| `Alt` drag           | Selects a column                                 |
+| `Cmd`/`Ctrl` `/`     | Turns the line into a comment                    |
+| `Alt` `Up` or `Down` | Moves the line                                   |
+| `Cmd`/`Ctrl` `F`     | Searches and replaces                            |
+| `Ctrl` `Space`       | Opens the suggestions                            |
+| `F8`                 | Goes to the next mark of the [check](#mail-apps) |
+| `Esc`, then `Tab`    | Leaves the field, as `Tab` indents the line      |
 
 ### Preview
 
-With `inspect`, the pointer over the code shows its elements in Kirby's preview next to the form, as the developer tools of a browser do: margin, border, padding and content in their colors, with the name and size in millimeters. The areas are filled up to the pixels of the screen, so there is no gap between them. In HTML, this works for a tag, a placeholder, a section or a snippet. In CSS, it shows the elements of the selector under the pointer, or of the whole rule, and the sheets with their margins for `@page`. Where the preview splits the document into sheets of paper, an element appears on each page that shows it, such as a repeated table head, and only the part that its page shows.
+With `inspect`, the pointer over the code shows its elements in Kirby's preview next to the form, as the developer tools of a browser do: margin, border, padding and content in their colors, with the name and size in millimeters, or in pixels with `check: email`. The areas are filled up to the pixels of the screen, so there is no gap between them. In HTML, this works for a tag, a placeholder, a section or a snippet. In CSS, it shows the elements of the selector under the pointer, or of the whole rule, and the sheets with their margins for `@page`. Where the preview splits the document into sheets of paper, an element appears on each page that shows it, such as a repeated table head, and only the part that its page shows.
 
 ```yaml
 html:
@@ -71,6 +73,24 @@ header:
 CSS needs nothing else. For HTML, the preview has to give each element its place in the code with [`Template::mark()`](#template). Without a preview, nothing happens.
 
 Other plugins draw the same boxes with `window.panel.plugins.thirdParty.codeInspect`: `show({ selector, title })` for the elements of a selector, with `title` as their name in the label, and `hide()`. This suits elements that do not come from the code, such as placeholders in a text.
+
+### Mail apps
+
+With `check: email`, the field marks what mail apps do not support while the code is written:
+
+```yaml
+css:
+  type: code
+  language: css
+  check: email
+```
+
+- A wavy line for what is missing in at least one of them, such as `display: flex` in Outlook on Windows
+- A dotted line for what only works in part, such as `padding`, which Outlook on Windows only knows for table cells
+
+The pointer over it shows the mail apps and a link to the details. The marks are hints and never keep the code from being saved, as many of these styles can simply be missing, such as round corners.
+
+The data comes from [Can I email](https://www.caniemail.com) and counts Outlook, Gmail, Apple Mail, GMX, WEB.DE, T-Online, Yahoo, Samsung Email, Thunderbird and Proton Mail. It is part of the plugin, so the Panel asks no other site. It expects the CSS in the `style` attributes, where a tool such as [Emogrifier](https://github.com/MyIntervals/emogrifier) writes it before a mail is sent. So selectors have no marks, except those that only work in a `<style>` element, such as `:hover`.
 
 ### Inherited code
 

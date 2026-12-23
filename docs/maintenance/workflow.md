@@ -30,6 +30,10 @@ Compiled Panel assets must be committed because both Composer installs and GitHu
 
 After changing dependencies, run `php tools/generate-third-party-notices.php` and review [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). Retain attribution for bundled assets.
 
+## Support of mail apps
+
+`check: email` reads `src/panel/email-support.json`, an extract of the data of [Can I email](https://www.caniemail.com). To update it, run `node tools/update-email-support.mjs` and `pnpm build`. The tool also has the list of mail apps that count, and stops if a note that a message depends on is gone.
+
 ## Release checklist
 
 - [ ] `composer.json` and `package.json` contain the same version

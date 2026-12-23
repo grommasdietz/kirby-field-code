@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import { CompletionContext } from "@codemirror/autocomplete";
 import { css as cssLanguage } from "@codemirror/lang-css";
 import { html } from "@codemirror/lang-html";
+import { ensureSyntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import classes from "../src/panel/classes.js";
+import { problems } from "../src/panel/email.js";
 import { elements } from "../src/panel/elements.js";
 import files from "../src/panel/files.js";
 import { cssTarget, htmlTarget } from "../src/panel/inspect.js";
@@ -208,4 +210,42 @@ assert.deepEqual(
 assert.deepEqual([...printed("{{ rows }}", all, parts)], ["rows", "head"], "A snippet must print the snippets in it, once");
 assert.deepEqual([...printed("{{ from.name }}", all, parts)], [], "A field of a group must not print its snippet");
 
-console.log("Code editor: placeholders, suggestions, renamed tags, parts and the preview passed.");
+// what mail apps do not support, by the data of Can I email
+const email = (code, language) => {
+	const state = EditorState.create({ doc: code, extensions: [language] });
+
+	return problems(code, ensureSyntaxTree(state, code.length, 5000)).map(({ from, to, partial, slug }) => [code.slice(from, to), partial ?? slug]);
+};
+
+assert.deepEqual(
+	email('.a, .b > p:first-child { margin: 0 0 16px; color: rgb(0, 0, 0); font: 16px/1.5 Arial, sans-serif; display: block; text-align: left; letter-spacing: 0.5px }', cssLanguage()),
+	[],
+	"What works everywhere must not be marked, nor selectors that an inliner resolves"
+);
+assert.deepEqual(
+	email(".a { display: flex; width: calc(1rem + 2px); margin-top: -4px; padding: 0; border-top-left-radius: 2px; --x: 1; background: url(a.webp) } b:hover { }", cssLanguage()),
+	[
+		["display: flex", "css-display-flex"],
+		["width: calc(1rem + 2px)", "width"],
+		["calc", "css-unit-calc"],
+		["1rem", "css-unit-rem"],
+		["margin-top: -4px", "margin-negative"],
+		["border-top-left-radius", "css-border-radius"],
+		["--x", "css-variables"],
+		["background: url(a.webp)", "css-background-image"],
+		["url(a.webp)", "image-webp"],
+		["hover", "css-pseudo-class-hover"]
+	]
+);
+assert.deepEqual(
+	email('@font-face { src: url("a.avif") } @media (prefers-color-scheme: dark) { p { gap: 0 } } @media (max-width: 9px) { } @supports (gap: 0) { }', cssLanguage()),
+	[["@font-face", "css-at-font-face"], ["@media", "css-at-media-prefers-color-scheme"], ["gap", "css-gap"], ["@media", "css-at-media"], ["@supports", "css-at-supports"]],
+	"The font in a rule and the condition of one are no styles"
+);
+assert.deepEqual(
+	email('<table width="9"><tr><td style="padding: 9px; display: grid">{{ title }}</td></tr></table><section><img src="a.avif" srcset="b"><img src="{{ title }}.png"></section>', html()),
+	[["padding: 9px", "padding"], ["display: grid", "css-display-grid"], ["section", "html-semantics"], ['"a.avif"', "image-avif"], ["srcset", "html-srcset"]],
+	"The styles in attributes must count, and an element once"
+);
+
+console.log("Code editor: placeholders, suggestions, renamed tags, parts, the preview and the check for mail apps passed.");

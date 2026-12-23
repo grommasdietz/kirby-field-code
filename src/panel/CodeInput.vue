@@ -73,6 +73,8 @@ export default {
 	inheritAttrs: false,
 	props: {
 		autofocus: Boolean,
+		// `email` marks what mail apps do not support, see `email.js`
+		check: String,
 		// code with the class names to suggest, from another field
 		classSource: String,
 		disabled: Boolean,
@@ -382,6 +384,9 @@ export default {
 		options() {
 			return {
 				classes: () => [this.classSource, this.library].join("\n"),
+				email: this.check === "email"
+					? (name, clients) => this.$t(`grommasdietz.field-code.email.${name}`, { clients })
+					: null,
 				files: () => this.files,
 				filters: () => this.filters,
 				icons: this.$panel.urls.icons,
@@ -795,6 +800,43 @@ export default {
 	font-family: var(--font-sans);
 	font-style: normal;
 	opacity: 0.65;
+}
+
+/* What a check found: missing in some mail apps, or there only in part */
+.k-code-input .cm-lintRange {
+	padding-bottom: 0;
+	background: none;
+	text-decoration: underline wavy var(--color-orange-500);
+	text-decoration-skip-ink: none;
+	text-underline-offset: 0.2em;
+}
+.k-code-input .cm-lintRange-info {
+	text-decoration: underline dotted var(--color-blue-500);
+}
+.k-code-input .cm-lintRange-active {
+	background: color-mix(in srgb, var(--color-orange-500) 16%, transparent);
+}
+.k-code-input .cm-lintPoint::after {
+	border-bottom-color: var(--color-orange-500);
+}
+.k-code-input .cm-tooltip .cm-tooltip-section:not(:first-child) {
+	border-top: 0;
+}
+.k-code-input .cm-tooltip-lint {
+	max-width: 24rem;
+	padding: var(--spacing-1) 0;
+}
+.k-code-input .cm-diagnostic {
+	margin: 0;
+	padding: var(--spacing-1) var(--spacing-3);
+	font-family: var(--font-sans);
+	font-size: var(--text-xs);
+	line-height: var(--leading-snug);
+	border: 0;
+}
+.k-code-input .cm-diagnostic a {
+	text-decoration: underline;
+	white-space: nowrap;
 }
 
 /* Colors of the code */

@@ -166,9 +166,10 @@ export const cssTarget = (state, pos) => {
 
 /**
  * Shows the elements of the code under the pointer in the preview of Kirby.
- * `source` is the name of a snippet, empty for the code itself.
+ * `source` is the name of a snippet, empty for the code itself, `unit` the
+ * one of the sizes.
  */
-export default ({ language, placeholders, snippets, source }) => {
+export default ({ language, placeholders, snippets, source, unit }) => {
 	const find =
 		language === "html"
 			? (state, pos) => htmlTarget(state, pos, { source, placeholders: placeholders(), snippets: snippets() })
@@ -195,7 +196,7 @@ export default ({ language, placeholders, snippets, source }) => {
 					const pos = view.posAtCoords({ x: event.clientX, y: event.clientY });
 					const target = pos !== null ? find(view.state, pos) : null;
 
-					return target ? show(target) : hide();
+					return target ? show({ ...target, unit }) : hide();
 				});
 			},
 			mouseleave: leave

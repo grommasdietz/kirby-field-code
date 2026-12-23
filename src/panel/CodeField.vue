@@ -38,6 +38,7 @@ const isParts = (value) => value !== null && typeof value === "object";
 export default {
 	extends: "k-textarea-field",
 	props: {
+		check: String,
 		classes: String,
 		editSnippets: Boolean,
 		files: Array,

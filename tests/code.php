@@ -30,7 +30,8 @@ try {
         'blueprints' => ['pages/template' => ['fields' => [
             'html'  => ['type' => 'code', 'inspect' => true, 'placeholders' => ['name' => ['label' => 'Name', 'required' => true], 'rows' => ['label' => 'Rows', 'list' => true, 'fields' => ['cell' => 'Cell']]]],
             'theme' => ['type' => 'code', 'inspect' => 'page.slug', 'inherit' => 'page.title', 'files' => ['a.svg'], 'snippets' => ['foot' => '<hr>', 'head' => ['label' => 'Head', 'code' => '<h1>']]],
-            'plain' => ['type' => 'code', 'language' => 'css', 'theme' => 'house'],
+            'plain' => ['type' => 'code', 'language' => 'css', 'theme' => 'house', 'check' => 'email'],
+            'wrong' => ['type' => 'code', 'check' => 'nope'],
             'parts' => ['type' => 'code', 'editSnippets' => true, 'inherit' => 'page.title', 'placeholders' => ['name' => ['label' => 'Name', 'required' => true], 'rows' => ['label' => 'Rows', 'list' => true, 'required' => true, 'fields' => ['cell' => 'Cell']]], 'snippets' => ['rows' => '<li>{{ cell }}</li>', 'head' => '<h1>{{ name }}</h1>']],
         ]]],
     ]);
@@ -104,7 +105,8 @@ try {
 
     $field = $form([])->field('plain');
     $check($field instanceof CodeField && $field->toArray()['theme']['mode'] === 'dark' && $field->toArray()['theme']['colors']['tag'] === '#f00', 'A theme of the config must work in a blueprint');
-    $check($field->toArray()['language'] === 'css' && $field->toArray()['placeholders'] === [], 'The props must reach the Panel');
+    $check($field->toArray()['language'] === 'css' && $field->toArray()['placeholders'] === [] && $field->toArray()['check'] === 'email', 'The props must reach the Panel');
+    $check($form([])->field('wrong')->toArray()['type'] === 'info', 'An unknown check must be an error');
 
     $check($form([])->field('html')->toArray()['inspect'] === '' && $form([])->field('theme')->toArray()['inspect'] === 'test' && ($field->toArray()['inspect'] ?? null) === null, 'The name of the code in the preview must reach the Panel');
 

@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'grommasdietz.field-code.email.letter-spacing' => 'Values in em look tighter in {clients}',
+    'grommasdietz.field-code.email.margin-auto' => '“auto” is not supported in {clients}',
+    'grommasdietz.field-code.email.margin-negative' => 'Negative values are not supported in {clients}',
+    'grommasdietz.field-code.email.max-width' => 'Only works for tables in {clients}',
+    'grommasdietz.field-code.email.missing' => 'Not supported in {clients}',
+    'grommasdietz.field-code.email.padding' => 'Only works in table cells in {clients}',
+    'grommasdietz.field-code.email.rgb-spaces' => 'Only works with commas in {clients}',
+    'grommasdietz.field-code.email.text-align' => '“start” and “end” are not supported in {clients}',
+    'grommasdietz.field-code.email.text-transform' => '“lowercase” is not supported in {clients}',
+    'grommasdietz.field-code.email.width' => 'Does not work for text, images and div in {clients}',
     'grommasdietz.field-code.fields' => 'Fields',
     'grommasdietz.field-code.fields.each' => 'Each entry',
     'grommasdietz.field-code.filters' => 'Unknown formats: {names}',
