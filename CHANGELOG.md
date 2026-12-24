@@ -3,6 +3,12 @@
 > [!NOTE]
 > This file is maintained automatically by semantic-release.
 
+## [1.1.1](https://github.com/grommasdietz/kirby-field-code/compare/v1.1.0...v1.1.1) (2026-12-24)
+
+### Performance Improvements
+
+* load the editor only for a code field ([#3](https://github.com/grommasdietz/kirby-field-code/issues/3)) ([333ab25](https://github.com/grommasdietz/kirby-field-code/commit/333ab25b84693f3117ac25f31d1d4454374e266c))
+
 ## [1.1.0](https://github.com/grommasdietz/kirby-field-code/compare/v1.0.0...v1.1.0) (2026-12-23)
 
 ### Features
