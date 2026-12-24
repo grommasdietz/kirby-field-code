@@ -8,7 +8,7 @@
     "setup": "pnpm install --frozen-lockfile && pnpm exec playwright install chromium",
     "update:dev": "pnpm update --dev",
     "dev": "kirbyup serve src/index.js",
-    "build": "kirbyup src/index.js",
+    "build": "kirbyup src/index.js && kirbyup src/editor.js --out-dir assets",
     "build:check": "kirby-plugin-tools assets",
     "lint": "eslint src tests && pnpm run lint:github",
     "lint:fix": "eslint src tests --fix",

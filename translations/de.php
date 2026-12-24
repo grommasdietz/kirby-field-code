@@ -11,6 +11,7 @@ return [
     'grommasdietz.field-code.email.text-align' => '„start“ und „end“ gehen nicht in {clients}',
     'grommasdietz.field-code.email.text-transform' => '„lowercase“ geht nicht in {clients}',
     'grommasdietz.field-code.email.width' => 'Geht nicht bei Text, Bildern und div in {clients}',
+    'grommasdietz.field-code.failed' => 'Der Editor konnte nicht geladen werden. Der Code ist unverändert, lade die Seite neu, um es noch einmal zu versuchen.',
     'grommasdietz.field-code.fields' => 'Felder',
     'grommasdietz.field-code.fields.each' => 'Je Eintrag',
     'grommasdietz.field-code.filters' => 'Unbekannte Formate: {names}',

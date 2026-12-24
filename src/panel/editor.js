@@ -158,6 +158,7 @@ export default (parent, options) => {
 			typeof options.inspect === "string"
 				? inspect({
 						language: options.language,
+						overlay: options.overlay,
 						placeholders: options.placeholders,
 						snippets: options.snippets,
 						source: options.inspect,

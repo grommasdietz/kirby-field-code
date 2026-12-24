@@ -170,6 +170,14 @@ class CodeField extends StringField
         return Placeholders::from((array)$this->evaluate($this->placeholders));
     }
 
+    /**
+     * URL of the editor, which the Panel only loads for a code field
+     */
+    public function editorUrl(): string|null
+    {
+        return $this->kirby()->plugin('grommasdietz/field-code')?->asset('index.js')?->url();
+    }
+
     public function editSnippets(): bool
     {
         return $this->editSnippets;
@@ -242,11 +250,12 @@ class CodeField extends StringField
     }
 
     /**
-     * With the names of the formats after a pipe, see `Filters`
+     * With the URL of the editor and the names of the formats after a pipe,
+     * see `Filters`
      */
     public function props(): array
     {
-        return [...parent::props(), 'filters' => Filters::names()];
+        return [...parent::props(), 'editorUrl' => $this->editorUrl(), 'filters' => Filters::names()];
     }
 
     public function size(): string|null
