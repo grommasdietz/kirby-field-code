@@ -71,7 +71,7 @@ final class Template
     /**
      * Gives each element of HTML its place in the code, `data-code="name:3"`
      * for the fourth one of a snippet, `data-code=":3"` without a name. The
-     * field finds them in the preview this way, see `inspect` in its README.
+     * field finds them in the preview this way, see “Preview” in `docs/usage/index.md`.
      * `elements.js` reads the code with the same rules.
      */
     public static function mark(string $code, string $name = ''): string

@@ -233,12 +233,18 @@ A pipe formats a value, as in Twig, Liquid or Jinja:
 | `{{ date \| date("MMMM y") }}` | `Dezember 2026`, with a [pattern of ICU](https://unicode-org.github.io/icu/userguide/format_parse/datetime/#date-field-symbol-table) |
 | `{{ name \| upper }}`          | `NAME`, and `lower` for `name`                                                                                                       |
 
-A date is a `DateTimeInterface`, a timestamp or a text that starts with a day, such as `2026-12-01`. Formats follow each other, `{{ date | date("y") | upper }}`. One that is not a date or text leaves the value as it is. The config adds formats, each one a function that gets the value and the text in brackets:
+A date is a `DateTimeInterface`, a timestamp or a text that starts with a day, such as `2026-12-01`. Formats follow each other, `{{ date | date("y") | upper }}`. One that is not a date or text leaves the value as it is. The config adds formats, each one a function that gets the value and the text in brackets. `Filters::toDate()` reads a date in each of these forms:
 
 ```php
 // site/config/config.php
+use GrommasDietz\Code\Filters;
+
 'grommasdietz.field-code.filters' => [
-    'quarter' => fn (mixed $value, string|null $text) => 'Q' . ceil((int)date('n', strtotime((string)$value)) / 3),
+    'quarter' => function (mixed $value, string|null $text) {
+        $date = Filters::toDate($value);
+
+        return $date !== null ? 'Q' . ceil($date->format('n') / 3) : $value;
+    },
 ],
 ```
 
