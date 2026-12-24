@@ -58,6 +58,24 @@ test("code can be written, filled by the buttons and saved", async ({ page }) =>
   await expect(html.locator(".cm-content")).toContainText("<h1>{{ title }}</h1>");
 });
 
+test("a snippet opens inside the code and can be changed", async ({ page }) => {
+  await page.goto("/panel/pages/about");
+
+  const html = field(page, "html");
+  await html.locator(".cm-content").first().click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("{{> footer }}");
+  await html.locator(".cm-code-part-toggle").click();
+
+  const part = html.locator(".cm-code-part");
+  await expect(part.locator(".cm-content")).toContainText("<footer>Playground</footer>");
+  await part.getByRole("button", { name: "Change" }).click();
+  await expect(part.locator(".cm-content")).toBeFocused();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("Changed");
+  await expect(part.locator(".cm-content")).toContainText("Changed");
+});
+
 test("a click before the editor is loaded puts the cursor into the code", async ({ page }) => {
   let load = () => {};
   const loaded = new Promise<void>((resolve) => (load = resolve));
