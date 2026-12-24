@@ -66,10 +66,9 @@ Use `composer lint:fix` only when you intentionally want PHP CS Fixer to rewrite
 ```bash
 pnpm lint
 pnpm run build:check
-pnpm run test:bundle
 ```
 
-`build:check` rebuilds the Panel assets and fails if the committed output was stale. `test:bundle` performs a fast sanity check on the generated plugin bundle.
+`build:check` rebuilds the Panel assets and fails if the committed output was stale. It also checks that the bundle registers the plugin and leaves Vue to the Panel.
 
 ---
 

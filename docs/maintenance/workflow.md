@@ -16,7 +16,7 @@ The release job uses the Grommas Dietz GitHub App so it can write the release co
 
 ## Installation and archives
 
-The boilerplate itself intentionally exports its complete setup surface. During repository cleanup, `tools/cleanup-template.php --apply` replaces `.gitattributes` with the runtime-only policy described below.
+Composer archives and GitHub's source archives contain only the files a site needs. `.gitattributes` leaves out the playground, tests, docs and tooling, and `pnpm run test:archive` checks the result.
 
 For dependency-free plugins, the source ZIP generated automatically for the GitHub tag is the manual installation archive. Do not upload another copy through Actions.
 
@@ -28,7 +28,7 @@ Compiled Panel assets must be committed because both Composer installs and GitHu
 
 ## Third-party notices
 
-After changing dependencies, run `php tools/generate-third-party-notices.php` and review [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). Retain attribution for bundled assets.
+After changing dependencies, run `composer notices:generate` and review [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). Retain attribution for bundled assets.
 
 ## Support of mail apps
 

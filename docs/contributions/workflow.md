@@ -55,8 +55,7 @@ The baseline commands are:
 
 ```bash
 pnpm run build:check
-pnpm run test:bundle
-php tools/generate-third-party-notices.php
+composer notices:generate
 ```
 
 ---
