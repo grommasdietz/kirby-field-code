@@ -1,7 +1,6 @@
 import { syntaxTree } from "@codemirror/language";
 import { EditorView, ViewPlugin } from "@codemirror/view";
 import { elements, marked, snippet } from "./elements.js";
-import { hide, show } from "./overlay.js";
 import { printsSnippet, read } from "./tags.js";
 
 const TAGS = ["OpenTag", "CloseTag", "SelfClosingTag"];
@@ -167,9 +166,9 @@ export const cssTarget = (state, pos) => {
 /**
  * Shows the elements of the code under the pointer in the preview of Kirby.
  * `source` is the name of a snippet, empty for the code itself, `unit` the
- * one of the sizes.
+ * one of the sizes, `overlay` shows and hides the boxes, see `overlay.js`.
  */
-export default ({ language, placeholders, snippets, source, unit }) => {
+export default ({ language, overlay, placeholders, snippets, source, unit }) => {
 	const find =
 		language === "html"
 			? (state, pos) => htmlTarget(state, pos, { source, placeholders: placeholders(), snippets: snippets() })
@@ -185,7 +184,7 @@ export default ({ language, placeholders, snippets, source, unit }) => {
 
 	const leave = () => {
 		cancelAnimationFrame(frame);
-		hide();
+		overlay.hide();
 	};
 
 	return [
@@ -196,7 +195,7 @@ export default ({ language, placeholders, snippets, source, unit }) => {
 					const pos = view.posAtCoords({ x: event.clientX, y: event.clientY });
 					const target = pos !== null ? find(view.state, pos) : null;
 
-					return target ? show({ ...target, unit }) : hide();
+					return target ? overlay.show({ ...target, unit }) : overlay.hide();
 				});
 			},
 			mouseleave: leave

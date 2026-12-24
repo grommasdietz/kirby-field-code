@@ -4,10 +4,12 @@ Runtime entry points:
 
 - `index.php`: registers the plugin and provides a small PSR-4 fallback for dependency-free manual installations.
 - `index.js` / `index.css`: compiled Panel assets that must be committed for releases.
+- `assets/index.js`: the compiled editor with CodeMirror, committed as well. The Panel loads `index.js` in every view, so the editor is a file of its own that `CodeInput.vue` only loads for a code field.
 
 Authoring sources:
 
-- `src/index.js`, `src/components/**`: Panel code built with `kirbyup`.
+- `src/index.js`, `src/panel/**`: Panel code built with `kirbyup`.
+- `src/editor.js`: the entry of `assets/index.js`. Import CodeMirror only in modules that this file loads, otherwise it ends up in both builds.
 - `lib/` (PHP): add classes under the `GrommasDietz\\Code\\` namespace.
 
 Optional plugin folders. Add them only when they contain shipped files. Skip empty placeholders:
@@ -23,7 +25,7 @@ Optional plugin folders. Add them only when they contain shipped files. Skip emp
 Playground:
 
 - `playground/`: self-contained Kirby site for integration/browser tests.
-- `playground/site/blueprints/site.yml`: the blueprint of the playground's site, with fields to try the plugin.
+- `playground/site/blueprints/pages/about.yml`: code fields to try the plugin, also for the browser tests.
 
 When you add blocks, marks, fields, routes, config folders, or other Kirby pieces:
 

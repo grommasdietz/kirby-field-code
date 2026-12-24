@@ -41,6 +41,7 @@ export default {
 		check: String,
 		classes: String,
 		editSnippets: Boolean,
+		editorUrl: String,
 		files: Array,
 		filters: Array,
 		formData: Object,

@@ -1,0 +1,20 @@
+title: Code
+
+# the fields for tests/browser/code-field.spec.ts
+fields:
+  text:
+    type: text
+  html:
+    type: code
+    language: html
+    classes: css
+    editSnippets: true
+    placeholders:
+      title:
+        label: Title
+    snippets:
+      footer: <footer>Playground</footer>
+  css:
+    type: code
+    language: css
+    inspect: true

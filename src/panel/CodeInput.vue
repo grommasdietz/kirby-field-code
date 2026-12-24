@@ -13,7 +13,7 @@
 			:code="own.code"
 			:placeholders="placeholders"
 			:snippets="allSnippets"
-			@insert="(text, isBlock) => target().insert(text, isBlock)"
+			@insert="(text, isBlock) => target()?.insert(text, isBlock)"
 		/>
 		<p v-if="isInherited" class="k-code-input-inherited">
 			{{ $t("grommasdietz.field-code.inherit") }}
@@ -26,6 +26,7 @@
 				@click="change"
 			/>
 		</p>
+		<k-box v-if="isFailed" :text="$t('grommasdietz.field-code.failed')" icon="alert" theme="negative" />
 		<div ref="editor" class="k-code-input-editor"></div>
 		<!-- the same for each snippet open inside the code, see `parts.js` -->
 		<Teleport v-for="part in openParts" :key="part.key" :to="part.bar">
@@ -45,8 +46,14 @@
 
 <script>
 import { markRaw } from "vue";
-import createEditor from "./editor.js";
-import { Parts } from "./parts.js";
+import { hide, show } from "./overlay.js";
+
+/**
+ * Loads CodeMirror with the first field, browsers keep the module after that.
+ * With `pnpm run dev`, it comes from the development server.
+ */
+const load = (url) =>
+	import.meta.env.DEV ? import("../editor.js") : import(/* @vite-ignore */ url);
 
 /**
  * The editor. CodeMirror holds the code while it is written and reports
@@ -78,6 +85,8 @@ export default {
 		// code with the class names to suggest, from another field
 		classSource: String,
 		disabled: Boolean,
+		// URL of `assets/index.js` with CodeMirror
+		editorUrl: String,
 		editSnippets: Boolean,
 		files: {
 			type: Array,
@@ -125,6 +134,8 @@ export default {
 		return {
 			// whether the code itself is being edited
 			isEditing: false,
+			// whether the editor could not be loaded
+			isFailed: false,
 			// the snippets that are open inside the code, see `parts.js`
 			opened: []
 		};
@@ -205,7 +216,7 @@ export default {
 		},
 		code(code) {
 			// what was typed right now is already there
-			if (this.editor.view.hasFocus === false) {
+			if (this.editor?.view.hasFocus === false) {
 				this.editor.replace(code);
 			}
 		},
@@ -213,107 +224,49 @@ export default {
 			this.parts?.refresh();
 		},
 		isLocked(isLocked) {
-			this.editor.lock(isLocked);
+			this.editor?.lock(isLocked);
 
 			// an emptied code shows the one above again once it is left
 			if (isLocked) {
-				this.editor.replace(this.code);
+				this.editor?.replace(this.code);
 			}
 		}
 	},
 	created() {
-		// not reactive, as Vue would wrap all objects of the editors
+		// not reactive, as Vue would wrap all objects of the editors, which are
+		// there once CodeMirror is loaded
 		this.editor = null;
 		this.parts = null;
 		// the key of the editor with the cursor, "" for the code itself
 		this.cursor = "";
 		// the snippet to focus once it is taken over
 		this.changing = null;
+		// what had the focus when the field should get it, before it was loaded
+		this.focused = null;
 	},
-	mounted() {
-		if (this.editSnippets) {
-			this.parts = new Parts({
-				change: ({ key, name }) => this.changePart({ code: this.part(name).code, key, name }),
-				create: (parent, { key, name, ...options }) =>
-					createEditor(parent, {
-						...this.options(),
-						...options,
-						attributes: {
-							"aria-label": this.part(name).label,
-							spellcheck: String(this.spellcheck ?? false)
-						},
-						inspect: this.inspect === null ? null : name,
-						onChange: (value) => {
-							if (value !== this.part(name).code) {
-								this.emitValue(this.own.code, { ...this.own.snippets, [name]: value });
-							}
-						},
-						onFocus: () => {
-							this.cursor = key;
-						},
-						placeholder: null,
-						placeholders: () => this.partPlaceholders(name),
-						snippets: () => this.snippetsFor(name)
-					}),
-				created: ({ bar, key, name }) => {
-					// the element stays as it is, Vue only puts the buttons into it
-					this.opened.push(markRaw({ bar, key, name }));
-				},
-				icons: this.$panel.urls.icons,
-				phrases: {
-					fold: this.$t("grommasdietz.field-code.fold"),
-					loop: this.$t("grommasdietz.field-code.part.loop"),
-					change: this.$t("grommasdietz.field-code.inherit.change"),
-					inherited: this.$t("grommasdietz.field-code.part.inherited"),
-					own: this.$t("grommasdietz.field-code.part.own"),
-					reset: this.$t("grommasdietz.field-code.inherit.reset"),
-					unfold: this.$t("grommasdietz.field-code.unfold")
-				},
-				placeholders: () => this.placeholders,
-				released: ({ key }) => {
-					this.opened = this.opened.filter((part) => part.key !== key);
-				},
-				reset: (name) => {
-					const { [name]: removed, ...snippets } = this.own.snippets;
-
-					this.emitValue(this.own.code, snippets);
-				},
-				snippet: (name) => this.part(name),
-				snippets: () => this.allSnippets
-			});
-		}
-
-		this.editor = createEditor(this.$refs.editor, {
-			...this.options(),
-			attributes: {
-				"aria-label": this.label ?? "",
-				id: String(this.id ?? ""),
-				spellcheck: String(this.spellcheck ?? false)
-			},
-			disabled: this.isLocked,
-			extensions: this.parts?.extension() ?? [],
-			onBlur: () => {
-				this.isEditing = false;
-			},
-			onChange: (value) => {
-				if (value !== this.code) {
-					this.emitValue(value, this.own.snippets);
-				}
-			},
-			onFocus: () => {
-				this.cursor = "";
-				this.isEditing = this.isLocked === false;
-			},
-			value: this.code
-		});
-
+	async mounted() {
 		if (this.autofocus) {
 			this.focus();
+		}
+
+		let modules;
+
+		try {
+			modules = await load(this.editorUrl);
+		} catch (error) {
+			window.console.error(error);
+			this.isFailed = true;
+			return;
+		}
+
+		// the form can be closed again by now
+		if (this.$refs.editor) {
+			this.create(modules);
 		}
 	},
 	beforeUnmount() {
 		this.parts?.destroy();
-		this.editor.view.destroy();
+		this.editor?.view.destroy();
 	},
 	methods: {
 		/**
@@ -322,7 +275,7 @@ export default {
 		async change() {
 			this.emitValue(this.inherit, this.own.snippets);
 			await this.$nextTick();
-			this.editor.view.focus();
+			this.editor?.view.focus();
 		},
 		/**
 		 * Takes over the inherited code of a snippet to change it. It gets
@@ -331,6 +284,91 @@ export default {
 		changePart({ code, key, name }) {
 			this.changing = key;
 			this.emitValue(this.own.code, { ...this.own.snippets, [name]: code });
+		},
+		/**
+		 * Creates the editor, and with `editSnippets` the ones of the snippets
+		 */
+		create({ createEditor, Parts }) {
+			if (this.editSnippets) {
+				this.parts = new Parts({
+					change: ({ key, name }) => this.changePart({ code: this.part(name).code, key, name }),
+					create: (parent, { key, name, ...options }) =>
+						createEditor(parent, {
+							...this.options(),
+							...options,
+							attributes: {
+								"aria-label": this.part(name).label,
+								spellcheck: String(this.spellcheck ?? false)
+							},
+							inspect: this.inspect === null ? null : name,
+							onChange: (value) => {
+								if (value !== this.part(name).code) {
+									this.emitValue(this.own.code, { ...this.own.snippets, [name]: value });
+								}
+							},
+							onFocus: () => {
+								this.cursor = key;
+							},
+							placeholder: null,
+							placeholders: () => this.partPlaceholders(name),
+							snippets: () => this.snippetsFor(name)
+						}),
+					created: ({ bar, key, name }) => {
+						// the element stays as it is, Vue only puts the buttons into it
+						this.opened.push(markRaw({ bar, key, name }));
+					},
+					icons: this.$panel.urls.icons,
+					phrases: {
+						fold: this.$t("grommasdietz.field-code.fold"),
+						loop: this.$t("grommasdietz.field-code.part.loop"),
+						change: this.$t("grommasdietz.field-code.inherit.change"),
+						inherited: this.$t("grommasdietz.field-code.part.inherited"),
+						own: this.$t("grommasdietz.field-code.part.own"),
+						reset: this.$t("grommasdietz.field-code.inherit.reset"),
+						unfold: this.$t("grommasdietz.field-code.unfold")
+					},
+					placeholders: () => this.placeholders,
+					released: ({ key }) => {
+						this.opened = this.opened.filter((part) => part.key !== key);
+					},
+					reset: (name) => {
+						const { [name]: removed, ...snippets } = this.own.snippets;
+
+						this.emitValue(this.own.code, snippets);
+					},
+					snippet: (name) => this.part(name),
+					snippets: () => this.allSnippets
+				});
+			}
+
+			this.editor = createEditor(this.$refs.editor, {
+				...this.options(),
+				attributes: {
+					"aria-label": this.label ?? "",
+					id: String(this.id ?? ""),
+					spellcheck: String(this.spellcheck ?? false)
+				},
+				disabled: this.isLocked,
+				extensions: this.parts?.extension() ?? [],
+				onBlur: () => {
+					this.isEditing = false;
+				},
+				onChange: (value) => {
+					if (value !== this.code) {
+						this.emitValue(value, this.own.snippets);
+					}
+				},
+				onFocus: () => {
+					this.cursor = "";
+					this.isEditing = this.isLocked === false;
+				},
+				value: this.code
+			});
+
+			// unless something else got the focus in the meantime
+			if (this.focused !== null && this.focused === this.$el.ownerDocument.activeElement) {
+				this.focus();
+			}
 		},
 		/**
 		 * The editor of the code, "", or of an open snippet
@@ -367,6 +405,7 @@ export default {
 				return;
 			}
 
+			this.focused = active;
 			this.editor?.view.focus();
 		},
 		/**
@@ -394,6 +433,8 @@ export default {
 				language: this.language,
 				lineNumbers: this.lineNumbers,
 				onSubmit: () => this.$emit("submit"),
+				// one for the Panel, also used by other plugins
+				overlay: { hide, show },
 				phrases: this.phrases(),
 				placeholder: this.placeholder,
 				placeholders: () => this.placeholders,
