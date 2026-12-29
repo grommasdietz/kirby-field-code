@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 /**
  * PHPUnit bootstrap for self-contained root tests.
@@ -8,7 +8,6 @@ declare(strict_types=1);
  * Root require-dev dependencies provide Kirby and all quality/test tooling.
  * The playground install is reserved for the runnable application and browser tests.
  */
-
 $autoload = __DIR__ . '/../vendor/autoload.php';
 
 if (!is_file($autoload)) {

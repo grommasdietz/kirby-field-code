@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 /**
  * Plugins folder of the checks, outside the checkout: the checkout itself, the
@@ -10,8 +10,8 @@ declare(strict_types=1);
  */
 return (static function (): string {
     $project = dirname(__DIR__, 2);
-    $composer = json_decode((string) file_get_contents($project . '/composer.json'), true);
-    $name = explode('/', (string) $composer['name'])[1];
+    $composer = json_decode((string)file_get_contents($project . '/composer.json'), true);
+    $name = explode('/', (string)$composer['name'])[1];
     $root = sys_get_temp_dir() . '/' . $name . '-plugins-' . bin2hex(random_bytes(6));
 
     mkdir($root, 0777, true);
