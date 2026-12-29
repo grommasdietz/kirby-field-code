@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace GrommasDietz\Code\Tests\Unit;
 
@@ -90,13 +90,13 @@ final class PlaygroundSecretsTest extends TestCase
     {
         $path = $this->root . '/.env';
         $key = str_repeat('a', 64);
-        file_put_contents($path, "export KIRBY_COOKIE_KEY=" . $key . "\r\nKIRBY_CONTENT_SALT=\"\" # keep\r\n");
+        file_put_contents($path, 'export KIRBY_COOKIE_KEY=' . $key . "\r\nKIRBY_CONTENT_SALT=\"\" # keep\r\n");
 
         $secrets = require $this->root . '/tools/playground-secrets.php';
 
         self::assertSame($key, $secrets['cookie.key']);
         self::assertSame(
-            "export KIRBY_COOKIE_KEY=" . $key . "\r\nKIRBY_CONTENT_SALT=\"" . $secrets['content.salt'] . "\" # keep\r\n",
+            'export KIRBY_COOKIE_KEY=' . $key . "\r\nKIRBY_CONTENT_SALT=\"" . $secrets['content.salt'] . "\" # keep\r\n",
             file_get_contents($path),
         );
     }

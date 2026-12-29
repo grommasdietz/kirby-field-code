@@ -8,7 +8,7 @@ namespace GrommasDietz\Code;
 final readonly class Tag
 {
     /**
-     * @param string $sign `#` for a section, `^` for one without a value, `>` for a snippet, otherwise empty
+     * @param $sign `#` for a section, `^` for one without a value, `>` for a snippet, otherwise empty
      * @param list<string|Tag> $nodes
      * @param list<array{0: string, 1: string|null}> $filters Formats with their text in brackets, see `Filters`
      */

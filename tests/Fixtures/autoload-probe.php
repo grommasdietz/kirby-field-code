@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 // Boot the playground through its own Composer autoloader and Kirby's plugin loader.
 $root = dirname(__DIR__, 2);
