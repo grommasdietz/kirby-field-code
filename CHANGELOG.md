@@ -3,6 +3,12 @@
 > [!NOTE]
 > This file is maintained automatically by semantic-release.
 
+## [1.1.2](https://github.com/grommasdietz/kirby-field-code/compare/v1.1.1...v1.1.2) (2027-01-02)
+
+### Bug Fixes
+
+* **deps:** update CodeMirror to 6.44.5 with fixes for a freeze, selections and scrolling ([#8](https://github.com/grommasdietz/kirby-field-code/issues/8)) ([4549c53](https://github.com/grommasdietz/kirby-field-code/commit/4549c53c7aa2534ec917b64b99c20cde3e0c313e)), references [#6](https://github.com/grommasdietz/kirby-field-code/issues/6)
+
 ## [1.1.1](https://github.com/grommasdietz/kirby-field-code/compare/v1.1.0...v1.1.1) (2026-12-24)
 
 ### Performance Improvements
